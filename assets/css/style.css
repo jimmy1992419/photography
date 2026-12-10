@@ -155,7 +155,8 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
 .about { display: grid; grid-template-columns: 1.2fr .8fr; gap: 64px; align-items: center; }
 .about__body p { margin: 18px 0 0; color: #444; }
 .about__img { margin: 0; }
-.about__img img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.about__img img { width: auto; max-width: 100%; height: auto; max-height: 82vh; margin: 0 auto; }
+.about--landscape { grid-template-columns: .9fr 1.1fr; gap: 56px; }
 
 /* ---------- 聯絡 ---------- */
 .contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
@@ -240,7 +241,7 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
   .hero__facts dt { font-size: 1.4rem; }
   .hero__collage { height: 110vw; max-height: 520px; }
   .hero__actions { margin-bottom: 36px; }
-  .about { grid-template-columns: 1fr; gap: 32px; }
+  .about, .about--landscape { grid-template-columns: 1fr; gap: 32px; }
   .g-item .g-cap { display: none; }
   .cat-block + .cat-block { margin-top: 60px; }
   .cat-block__head h3 { font-size: 1.2rem; }

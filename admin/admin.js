@@ -400,6 +400,7 @@
             <div class="row-actions">
               <button class="btn sm" data-act="up" ${i === 0 ? 'disabled' : ''} aria-label="往前">←</button>
               <button class="btn sm" data-act="down" ${i === photos.length - 1 ? 'disabled' : ''} aria-label="往後">→</button>
+              ${path ? '<label class="btn sm" title="換成另一張照片，標題、說明等設定都會保留">替換<input type="file" accept="image/*" data-fill hidden></label>' : ''}
               <button class="btn sm danger" data-act="del">刪除</button>
             </div>
           </div>
@@ -472,17 +473,18 @@
   }
   function removePhotoFiles(p) { forgetFile(p.src); forgetFile(p.cover); }
 
-  // 替舊的 IG 項目補上照片：轉成一般照片並保留 IG 連結
+  // 替換照片（或替舊的 IG 項目補上照片）：只換圖片，標題、說明、IG 連結、精選、排序都保留
   async function fillPhoto(p, file) {
     if (!file) return;
+    const replacing = !!(p.src || p.cover);
     overlay('處理照片…', 50);
     try {
       const img = await processImage(file);
-      forgetFile(p.cover); delete p.cover;
+      forgetFile(p.src); forgetFile(p.cover); delete p.cover;
       p.type = 'image';
       p.src = stage(p.category, img); p.w = img.w; p.h = img.h;
       markDirty(); renderPhotos();
-      toast('已補上照片，記得按「儲存並發布」');
+      toast(replacing ? '已替換照片，記得按「儲存並發布」' : '已補上照片，記得按「儲存並發布」');
     } catch (_) { toast('照片無法讀取（HEIC 請先轉成 JPG）', true); }
     overlay(false);
   }

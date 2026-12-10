@@ -68,7 +68,9 @@
     .ph .body { padding:10px; display:flex; flex-direction:column; gap:6px; }
     .ph .body input, .ph .body textarea { font-size:.85rem; padding:6px 8px; }
     .ph .body textarea { min-height:54px; }
-    .ph .meta { display:flex; justify-content:space-between; align-items:center; font-size:.8rem; }
+    label.btn { display:inline-flex; align-items:center; justify-content:center; }
+    .ph .meta { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:.8rem; }
+    .ph .meta label { white-space:nowrap; }
     .ph .meta label { display:flex; gap:4px; align-items:center; cursor:pointer; }
     .empty { text-align:center; color:var(--muted); padding:30px; }
 
@@ -318,6 +320,6 @@
   <div class="overlay" id="overlay" hidden><div class="box"><div id="overlayText">處理中…</div><div class="bar"><i id="overlayBar"></i></div></div></div>
   <div class="toast" id="toast"></div>
 
-  <script src="admin.js?v=20261210-2025"></script>
+  <script src="admin.js?v=20261210-2040"></script>
 </body>
 </html>

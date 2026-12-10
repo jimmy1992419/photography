@@ -85,7 +85,13 @@
     // 關於
     $('#aboutBody').innerHTML = String(s.about || '').split(/\n{2,}/).filter(Boolean)
       .map(t => `<p>${esc(t).replace(/\n/g, '<br>')}</p>`).join('');
-    if (s.aboutImage) { const f = $('#aboutImg'); f.hidden = false; f.querySelector('img').src = s.aboutImage; }
+    if (s.aboutImage) {
+      const f = $('#aboutImg'), im = f.querySelector('img');
+      // 依照片原本比例顯示：橫式照片放寬欄位，不裁切
+      im.onload = () => $('.about').classList.toggle('about--landscape', im.naturalWidth > im.naturalHeight * 1.05);
+      im.src = s.aboutImage;
+      f.hidden = false;
+    }
 
     // 聯絡卡片
     const cards = [];
