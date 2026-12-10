@@ -183,6 +183,9 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
 .lb__caption { text-align: center; padding: 14px 24px 22px; font-size: .9rem; color: #444; min-height: 56px; }
 .lb__caption strong { font-weight: 500; color: var(--ink); margin-right: 8px; }
 .lb__caption a { text-decoration: underline; text-underline-offset: 3px; }
+.lb__ig { display: inline-flex; align-items: center; gap: 5px; margin-left: 10px; color: var(--muted); text-decoration: none !important; font-size: .85rem; border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px 2px 9px; transition: all .2s; }
+.lb__ig:hover { color: var(--ink); border-color: var(--ink); }
+.lb__ig svg { width: 14px; height: 14px; }
 @keyframes lbIn { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
 
 /* ---------- 平板 ---------- */

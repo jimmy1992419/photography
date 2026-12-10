@@ -29,8 +29,10 @@
   }
   const ratioOf = p => {
     if (p.w && p.h) return p.w / p.h;
-    return p.type === 'instagram' && !p.cover ? 0.62 : 1;
+    return 1;
   };
+  // 照片路徑：一般照片用 src；從 IG 匯入的舊資料用 cover
+  const imgOf = p => p.src || p.cover || '';
   const catName = id => (DATA.categories.find(c => c.id === id) || {}).name || '';
   const photosOf = id => DATA.photos.filter(p => p.category === id);
 
@@ -41,20 +43,16 @@
     btn.style.setProperty('--r', ratioOf(p).toFixed(4));
     btn.setAttribute('aria-label', `放大檢視：${p.title || catName(p.category)}`);
 
-    if (p.type === 'instagram' && !p.cover) {
-      const ig = igInfo(p.url);
-      if (ig) btn.innerHTML = `<iframe src="${ig.embed}" loading="lazy" scrolling="no" tabindex="-1" title="Instagram 貼文"></iframe>`;
-    } else {
+    {
       const img = new Image();
       img.loading = 'lazy';
       img.decoding = 'async';
       img.alt = p.title || p.caption || catName(p.category);
       img.onload = () => img.classList.add('is-loaded');
-      img.src = p.type === 'instagram' ? p.cover : p.src;
+      img.src = imgOf(p);
       if (img.complete) img.classList.add('is-loaded');
       btn.appendChild(img);
     }
-    if (p.type === 'instagram') btn.insertAdjacentHTML('beforeend', '<span class="g-badge">IG</span>');
     if (p.title || p.caption) btn.insertAdjacentHTML('beforeend', `<span class="g-cap">${esc(p.title || p.caption)}</span>`);
     btn.addEventListener('click', onClick);
     return btn;
@@ -69,7 +67,7 @@
     // 主視覺精選
     const strip = $('#heroStrip');
     let featured = DATA.photos.filter(p => p.featured);
-    if (!featured.length) featured = DATA.photos.filter(p => p.type === 'image');
+    if (!featured.length) featured = DATA.photos.slice();
     featured = featured.slice(0, 3);
     strip.classList.add('n' + featured.length);
     featured.forEach(p => strip.appendChild(tile(p, () => openLightbox(p))));
@@ -154,21 +152,19 @@
   function showLb() {
     const p = lbList[lbIndex];
     const stage = $('#lbStage');
-    const ig = p.type === 'instagram' ? igInfo(p.url) : null;
-    stage.innerHTML = ig
-      ? `<iframe src="${ig.embed}" title="Instagram 貼文" allowtransparency="true"></iframe>`
-      : `<img src="${esc(p.src)}" alt="${esc(p.title || p.caption || '')}">`;
+    const ig = igInfo(p.url);
+    stage.innerHTML = `<img src="${esc(imgOf(p))}" alt="${esc(p.title || p.caption || '')}">`;
     $('#lbCount').textContent = `${catName(p.category)}　${lbIndex + 1} / ${lbList.length}`;
     const parts = [];
     if (p.title) parts.push(`<strong>${esc(p.title)}</strong>`);
     if (p.caption) parts.push(esc(p.caption));
-    if (ig) parts.push(`<a href="${ig.url}" target="_blank" rel="noopener">在 Instagram 開啟</a>`);
+    if (ig) parts.push(`<a class="lb__ig" href="${ig.url}" target="_blank" rel="noopener">${ICONS.instagram}在 Instagram 查看</a>`);
     $('#lbCaption').innerHTML = parts.join(' ');
     $('#lbPrev').disabled = lbList.length < 2;
     $('#lbNext').disabled = lbList.length < 2;
     // 預載下一張
     const n = lbList[(lbIndex + 1) % lbList.length];
-    if (n && n.type === 'image') new Image().src = n.src;
+    if (n) new Image().src = imgOf(n);
   }
   const step = d => { if (lbList.length < 2) return; lbIndex = (lbIndex + d + lbList.length) % lbList.length; showLb(); };
 
@@ -220,6 +216,8 @@
     .then(r => r.json())
     .then(json => {
       DATA = Object.assign({ site: {}, categories: [], photos: [] }, json);
+      // 前台只顯示有照片的作品（還沒補照片的 IG 項目先隱藏）
+      DATA.photos = DATA.photos.filter(p => imgOf(p));
       const m = location.hash.match(/^#works\/(.+)$/);
       if (m && DATA.categories.some(c => c.id === decodeURIComponent(m[1]))) currentCat = decodeURIComponent(m[1]);
       renderSite();

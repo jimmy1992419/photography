@@ -60,6 +60,10 @@
     .ph .thumb iframe { pointer-events:none; }
     .ph .tag { position:absolute; top:8px; left:8px; background:rgba(0,0,0,.65); color:#fff; font-size:.7rem; padding:1px 8px; border-radius:99px; z-index:1; }
     .ph .tag.new { background:#b26a00; left:auto; right:8px; }
+    .ph .tag.ig { left:auto; right:8px; top:auto; bottom:8px; background:rgba(255,255,255,.92); color:var(--ink); border:1px solid var(--line); }
+    .need-photo { position:absolute; inset:0; display:grid; place-content:center; text-align:center; gap:4px; cursor:pointer; background:#fff8ec; color:#b26a00; font-size:.9rem; padding:16px; border:1.5px dashed #e3b36b; }
+    .need-photo small { color:#8a6a3a; font-size:.78rem; }
+    .need-photo:hover { background:#fff1d9; }
     .ph .body { padding:10px; display:flex; flex-direction:column; gap:6px; }
     .ph .body input, .ph .body textarea { font-size:.85rem; padding:6px 8px; }
     .ph .body textarea { min-height:54px; }
@@ -179,14 +183,15 @@
         </div>
 
         <div class="card">
-          <h2>新增 Instagram 貼文</h2>
+          <h2>從 Instagram 貼文匯入</h2>
+          <p class="hint" style="margin:-6px 0 14px">網站上只會顯示照片本身；放大檢視時，說明旁會有「在 Instagram 查看」連結到原貼文。</p>
           <label class="f"><span>IG 貼文或 Reels 連結</span><input type="url" id="igUrl" placeholder="https://www.instagram.com/p/XXXXXXXX/"></label>
           <div class="grid2">
             <label class="f"><span>標題（選填）</span><input type="text" id="igTitle"></label>
             <label class="f"><span>說明（選填）</span><input type="text" id="igCaption"></label>
           </div>
-          <label class="f"><span>封面圖（選填，沒放的話作品牆會直接顯示 IG 嵌入預覽）</span><input type="file" id="igCover" accept="image/*"></label>
-          <button class="btn" id="btnIgPreview">預覽</button>
+          <label class="f"><span>這篇貼文的照片（必填，輪播貼文可一次選多張）</span><input type="file" id="igCover" accept="image/*" multiple></label>
+          <button class="btn" id="btnIgPreview">預覽貼文</button>
           <button class="btn primary" id="btnIgAdd">加入此分類</button>
           <div class="ig-preview" id="igPreview"></div>
         </div>

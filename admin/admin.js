@@ -168,7 +168,10 @@
       }
       S.data.site = S.data.site || {};
       S.data.categories = S.data.categories || [];
-      S.data.photos = S.data.photos || [];
+      S.data.photos = (S.data.photos || []).map(p => {
+        if (p.type === 'instagram' && p.cover) { p.type = 'image'; p.src = p.cover; delete p.cover; }
+        return p;
+      });
       if (newPassword) await saveVault(cfg, newPassword);
       show('appView');
       S.curCat = (S.data.categories[0] || {}).id || null;
@@ -372,23 +375,23 @@
     if (!photos.length) { list.innerHTML = '<p class="empty">這個分類還沒有作品，從上方上傳照片或加入 IG 連結。</p>'; return; }
     list.innerHTML = photos.map((p, i) => {
       const isNew = S.pending.has(p.src) || S.pending.has(p.cover);
-      let media;
-      if (p.type === 'instagram') {
-        const ig = igInfo(p.url);
-        media = p.cover ? `<img src="${esc(imgUrl(p.cover))}" alt="">` : (ig ? `<iframe src="${ig.embed}" loading="lazy" scrolling="no"></iframe>` : '');
-      } else media = `<img src="${esc(imgUrl(p.src))}" alt="" loading="lazy">`;
+      const path = p.src || p.cover;
+      const media = path
+        ? `<img src="${esc(imgUrl(path))}" alt="" loading="lazy">`
+        : `<label class="need-photo">⚠️ 需補照片<br><small>前台暫不顯示，點這裡上傳這篇貼文的照片</small><input type="file" accept="image/*" data-fill hidden></label>`;
       const orient = p.w && p.h ? (p.w > p.h ? '橫式' : p.w < p.h ? '直式' : '方形') : '';
       return `
       <div class="ph" data-id="${esc(p.id)}">
         <div class="thumb">
-          <span class="tag">${p.type === 'instagram' ? 'IG' : orient}</span>
+          ${orient ? `<span class="tag">${orient}</span>` : ''}
+          ${p.url ? '<span class="tag ig">IG</span>' : ''}
           ${isNew ? '<span class="tag new">未發布</span>' : ''}
           ${media}
         </div>
         <div class="body">
           <input type="text" data-k="title" value="${esc(p.title || '')}" placeholder="標題（選填）">
           <textarea data-k="caption" placeholder="照片說明（選填）">${esc(p.caption || '')}</textarea>
-          ${p.type === 'instagram' ? `<input type="url" data-k="url" value="${esc(p.url)}">` : ''}
+          <input type="url" data-k="url" value="${esc(p.url || '')}" placeholder="IG 貼文連結（選填）">
           <div class="meta">
             <label><input type="checkbox" data-k="featured" ${p.featured ? 'checked' : ''}> 首頁精選</label>
             <div class="row-actions">
@@ -409,7 +412,7 @@
 
   $('#photoList').addEventListener('input', e => {
     const k = e.target.dataset.k;
-    if (!k || k === 'category' || k === 'featured') return;
+    if (!k || k === 'category' || k === 'featured' || k === 'url') return;
     findPhoto(e.target)[k] = e.target.value;
     markDirty();
   });
@@ -426,10 +429,13 @@
       toast('已移到其他分類');
     }
     if (k === 'url') {
-      const ig = igInfo(e.target.value);
+      const v = e.target.value.trim();
+      if (!v) { delete p.url; markDirty(); renderPhotos(); return; }
+      const ig = igInfo(v);
       if (!ig) return toast('不是有效的 IG 貼文連結', true);
       p.url = ig.url; markDirty(); renderPhotos();
     }
+    if (e.target.matches('[data-fill]')) fillPhoto(p, e.target.files[0]);
   });
   $('#photoList').addEventListener('click', e => {
     const btn = e.target.closest('button[data-act]');
@@ -462,6 +468,21 @@
     }
   }
   function removePhotoFiles(p) { forgetFile(p.src); forgetFile(p.cover); }
+
+  // 替舊的 IG 項目補上照片：轉成一般照片並保留 IG 連結
+  async function fillPhoto(p, file) {
+    if (!file) return;
+    overlay('處理照片…', 50);
+    try {
+      const img = await processImage(file);
+      forgetFile(p.cover); delete p.cover;
+      p.type = 'image';
+      p.src = stage(p.category, img); p.w = img.w; p.h = img.h;
+      markDirty(); renderPhotos();
+      toast('已補上照片，記得按「儲存並發布」');
+    } catch (_) { toast('照片無法讀取（HEIC 請先轉成 JPG）', true); }
+    overlay(false);
+  }
 
   /* ---------- 圖片壓縮 ---------- */
   async function processImage(file) {
@@ -526,23 +547,27 @@
     if (!S.curCat) return toast('請先新增分類', true);
     const ig = igInfo($('#igUrl').value);
     if (!ig) return toast('不是有效的 IG 貼文連結', true);
-    const item = {
-      id: uid(), category: S.curCat, type: 'instagram', url: ig.url,
-      title: $('#igTitle').value.trim(), caption: $('#igCaption').value.trim(), featured: false
-    };
-    const f = $('#igCover').files[0];
-    if (f) {
-      overlay('處理封面…', 50);
-      try { const img = await processImage(f); item.cover = stage(S.curCat, img); item.w = img.w; item.h = img.h; }
-      catch (e) { toast('封面圖無法讀取', true); }
-      overlay(false);
+    const files = [...$('#igCover').files];
+    if (!files.length) return toast('請上傳這篇貼文的照片（輪播貼文可一次選多張）', true);
+    const title = $('#igTitle').value.trim(), caption = $('#igCaption').value.trim();
+    let added = 0;
+    for (let i = 0; i < files.length; i++) {
+      overlay(`處理照片 ${i + 1} / ${files.length}`, (i / files.length) * 100);
+      try {
+        const img = await processImage(files[i]);
+        S.data.photos.push({
+          id: uid(), category: S.curCat, type: 'image', src: stage(S.curCat, img), w: img.w, h: img.h,
+          url: ig.url, title, caption, featured: false
+        });
+        added++;
+      } catch (e) { toast(`「${files[i].name}」無法讀取（HEIC 請先轉成 JPG）`, true); }
     }
-    S.data.photos.push(item);
+    overlay(false);
     $('#igUrl').value = $('#igTitle').value = $('#igCaption').value = '';
     $('#igCover').value = '';
     $('#igPreview').innerHTML = '';
     markDirty(); renderPhotos(); renderCats();
-    toast('已加入 IG 貼文');
+    if (added) toast(`已從 IG 貼文加入 ${added} 張照片，記得按「儲存並發布」`);
   });
 
   /* =========================================================
