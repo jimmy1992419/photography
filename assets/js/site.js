@@ -132,9 +132,51 @@
         <div class="gallery"></div>`;
       const g = sec.querySelector('.gallery');
       list.forEach(p => g.appendChild(tile(p, () => openLightbox(p))));
+      const more = document.createElement('div');
+      more.className = 'cat-more';
+      more.innerHTML = '<button type="button" class="btn"></button>';
+      more.firstChild.addEventListener('click', () => toggleSection(sec));
+      sec.appendChild(more);
       wrap.appendChild(sec);
     });
+    requestAnimationFrame(() => document.querySelectorAll('.cat-block').forEach(applyCollapse));
   }
+
+  /* ---------- 每個分類預設只顯示兩排，其餘按「展開」 ---------- */
+  const MAX_ROWS = 2;
+  function applyCollapse(sec) {
+    const g = sec.querySelector('.gallery');
+    const btn = sec.querySelector('.cat-more button');
+    const items = [...g.children];
+    items.forEach(it => it.classList.remove('is-hidden'));
+    g.classList.remove('is-collapsed');
+    // 依目前螢幕寬度算出每張照片在第幾排
+    const ys = items.map(it => Math.round(it.offsetTop)); // 先全部量完，再隱藏（隱藏會讓後面的照片重新排列）
+    const tops = [];
+    ys.forEach(y => { if (!tops.some(v => Math.abs(v - y) < 3)) tops.push(y); });
+    tops.sort((a, b) => a - b);
+    if (tops.length <= MAX_ROWS) { btn.parentNode.hidden = true; return; }
+    btn.parentNode.hidden = false;
+    if (sec.dataset.expanded === '1') { btn.textContent = '收合'; return; }
+    const cut = tops[MAX_ROWS] - 2;
+    let n = 0;
+    items.forEach((it, i) => { if (ys[i] >= cut) { it.classList.add('is-hidden'); n++; } });
+    g.classList.add('is-collapsed');
+    btn.textContent = `展開更多（還有 ${n} 件）`;
+  }
+  function toggleSection(sec) {
+    const expanding = sec.dataset.expanded !== '1';
+    sec.dataset.expanded = expanding ? '1' : '';
+    applyCollapse(sec);
+    if (!expanding) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  let rzTimer, lastW = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === lastW) return; // 手機捲動時網址列伸縮不重算
+    lastW = window.innerWidth;
+    clearTimeout(rzTimer);
+    rzTimer = setTimeout(() => document.querySelectorAll('.cat-block').forEach(applyCollapse), 200);
+  });
 
   /* ---------- 燈箱：只在同一分類內切換 ---------- */
   const lb = $('#lightbox');

@@ -117,6 +117,12 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
 .cat-block__head p { margin: 0; font-size: .9rem; flex: 1; min-width: 180px; }
 .cat-block__count { margin-left: auto; font-size: .78rem; color: var(--muted); letter-spacing: .1em; }
 .empty { text-align: center; padding: 60px 0; }
+.g-item.is-hidden { display: none; }
+.gallery.is-collapsed::after { display: none; } /* 收合時讓第二排也撐滿整列 */
+.cat-more { text-align: center; margin-top: 26px; }
+.cat-more[hidden] { display: none; }
+.cat-more .btn { border-radius: 999px; padding: 9px 26px; font-size: .86rem; letter-spacing: .08em; background: #fff; color: var(--ink); }
+.cat-more .btn:hover { background: var(--ink); color: #fff; }
 
 /* ---------- 作品牆：直式＋橫式自動排版（Justified rows） ----------
    每張照片依「寬/高比例」決定佔寬，同一列高度一致，
