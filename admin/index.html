@@ -91,12 +91,44 @@
     .img-pick { display:flex; gap:12px; align-items:center; }
     .img-pick img { width:72px; height:72px; object-fit:cover; border-radius:6px; background:var(--soft); }
 
+    .img-pick { flex-wrap:wrap; }
+    .img-pick input[type=file] { flex:1; min-width:0; max-width:100%; }
+    .facts-row { display:grid; grid-template-columns:1fr 1.4fr; gap:0 12px; }
+    .only-touch { display:none; }
+
+    /* ---------- 手機版 ---------- */
     @media (max-width:720px) {
+      body { padding-bottom:84px; }
+      /* iOS 輸入框字小於 16px 會自動放大畫面 */
+      input[type=text], input[type=url], input[type=email], input[type=password], select, textarea, .ph .body input, .ph .body textarea { font-size:16px; }
+      .wrap { width:calc(100% - 24px); }
+      .card { padding:16px; margin:14px 0; border-radius:12px; }
       .grid2 { grid-template-columns:1fr; }
+      header.top .wrap { height:54px; }
+      header.top h1 { font-size:.98rem; }
+      header.top #btnSave { display:none; }
+      nav.tabs { position:sticky; top:54px; background:var(--soft); z-index:9; margin-top:8px; overflow-x:auto; }
+      nav.tabs button { flex:1; padding:12px 8px; white-space:nowrap; }
       .cat-row { grid-template-columns:1fr 1fr; }
       .cat-row .desc { grid-column:1 / -1; }
+      .btn { min-height:40px; }
+      .btn.sm { min-height:36px; min-width:40px; padding:4px 10px; }
+      .drop { padding:22px 14px; }
+      .only-mouse { display:none; } .only-touch { display:inline; }
+      .photos { grid-template-columns:1fr; gap:12px; }
+      .ph .thumb { aspect-ratio:3 / 2; }
+      .ph .meta { flex-wrap:wrap; gap:8px; }
+      .toolbar label.f { min-width:0; flex:1; }
+      .ig-preview iframe { height:420px; }
+      .toast { bottom:92px; width:max-content; max-width:calc(100% - 32px); text-align:center; }
+      /* 底部固定的儲存列 */
+      .savebar { position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; align-items:center; gap:12px;
+        padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--line); box-shadow:0 -4px 16px rgba(0,0,0,.04); }
+      .savebar .status { display:block; flex:1; font-size:.85rem; }
+      .savebar .btn { min-height:46px; padding:0 22px; font-size:.95rem; }
       header.top .status { display:none; }
     }
+    @media (min-width:721px) { .savebar { display:none; } }
   </style>
 </head>
 <body>
@@ -178,7 +210,7 @@
 
         <div class="card">
           <h2>上傳照片</h2>
-          <div class="drop" id="drop">把照片拖曳到這裡，或<b>點擊選擇</b>（可多選，會自動壓縮到長邊 2400px）</div>
+          <div class="drop" id="drop"><span class="only-mouse">把照片拖曳到這裡，或<b>點擊選擇</b>（可多選，會自動壓縮到長邊 2400px）</span><span class="only-touch"><b>＋ 點這裡從相簿選照片</b><br><small>可多選，會自動壓縮</small></span></div>
           <input type="file" id="fileInput" accept="image/*" multiple hidden>
         </div>
 
@@ -259,6 +291,12 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- 手機版底部儲存列 -->
+  <div class="savebar" id="savebar" hidden>
+    <span class="status" id="status2">已同步</span>
+    <button class="btn primary" id="btnSave2">儲存並發布</button>
   </div>
 
   <div class="overlay" id="overlay" hidden><div class="box"><div id="overlayText">處理中…</div><div class="bar"><i id="overlayBar"></i></div></div></div>

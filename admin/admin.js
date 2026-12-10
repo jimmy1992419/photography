@@ -43,9 +43,11 @@
   }
   function markDirty(v = true) {
     S.dirty = v;
-    const st = $('#status');
-    st.textContent = v ? '● 有未儲存的變更' : '已同步';
-    st.classList.toggle('dirty', v);
+    ['#status', '#status2'].forEach(sel => {
+      const st = $(sel);
+      st.textContent = v ? '● 有未儲存的變更' : '已同步';
+      st.classList.toggle('dirty', v);
+    });
   }
   window.addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
   const imgUrl = path => S.previews.get(path) || (path ? '../' + path : '');
@@ -145,6 +147,7 @@
   }
   function show(view) {
     ['loginView', 'unlockView', 'appView'].forEach(id => $('#' + id).hidden = id !== view);
+    $('#savebar').hidden = view !== 'appView';
   }
 
   async function connect(cfg, newPassword) {
@@ -578,11 +581,11 @@
     [['aboutImage', '#aboutPreview'], ['avatar', '#avatarPreview']].forEach(([k, sel]) => {
       const v = S.data.site[k];
       $(sel).src = v ? imgUrl(v) : '';
-      $(sel).style.visibility = v ? 'visible' : 'hidden';
+      $(sel).style.display = v ? '' : 'none';
     });
     const facts = S.data.site.facts || [];
     $('#factsEdit').innerHTML = [0, 1, 2].map(i => `
-      <div class="grid2" data-fi="${i}">
+      <div class="facts-row" data-fi="${i}">
         <label class="f"><input type="text" data-fk="value" value="${esc((facts[i] || {}).value || '')}" placeholder="數字或關鍵字，例如 50+"></label>
         <label class="f"><input type="text" data-fk="label" value="${esc((facts[i] || {}).label || '')}" placeholder="說明，例如 合作樂團"></label>
       </div>`).join('');
@@ -628,6 +631,7 @@
      儲存並發布
      ========================================================= */
   $('#btnSave').addEventListener('click', save);
+  $('#btnSave2').addEventListener('click', save);
   document.addEventListener('keydown', e => {
     if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); save(); }
   });
