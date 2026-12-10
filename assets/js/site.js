@@ -61,7 +61,8 @@
   /* ---------- 渲染 ---------- */
   function renderSite() {
     const s = DATA.site || {};
-    document.title = s.title || 'Photography';
+    // 分頁標題：後台有填「分享標題」就用它，否則用「網站名稱 │ 副標語」
+    document.title = s.shareTitle || [s.title || 'Photography', s.subtitle].filter(Boolean).join(' │ ');
     document.querySelectorAll('[data-bind]').forEach(el => { el.textContent = s[el.dataset.bind] || ''; });
 
     // 主視覺精選

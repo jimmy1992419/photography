@@ -687,7 +687,8 @@
   function buildShareMeta() {
     const s = S.data.site;
     const a = v => esc(String(v || '').replace(/\s+/g, ' ').trim());
-    const title = a(s.title || 'Photography');
+    const siteName = a(s.title || 'Photography');
+    const title = a(s.shareTitle || [s.title || 'Photography', s.subtitle].filter(Boolean).join(' │ '));
     const desc = a(s.shareDescription || s.subtitle) || title;
     const base = siteBaseUrl();
     const img = base + shareImagePath();
@@ -697,14 +698,14 @@
   <link rel="canonical" href="${base}" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="zh_TW" />
-  <meta property="og:site_name" content="${title}" />
+  <meta property="og:site_name" content="${siteName}" />
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${desc}" />
   <meta property="og:url" content="${base}" />
   <meta property="og:image" content="${img}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="${title}" />
+  <meta property="og:image:alt" content="${siteName}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${title}" />
   <meta name="twitter:description" content="${desc}" />
