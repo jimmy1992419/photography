@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Photography</title>
+  <meta name="description" content="攝影作品集：人像、街拍、樂團攝影" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <a class="skip" href="#works">跳到作品</a>
+
+  <!-- ===== 頂部選單 ===== -->
+  <header class="nav" id="nav">
+    <div class="nav__inner">
+      <a href="#home" class="brand" data-bind="title">Photography</a>
+      <nav class="nav__links" id="navLinks" aria-label="主選單">
+        <a href="#home">首頁</a>
+        <a href="#works">作品</a>
+        <a href="#about">關於</a>
+        <a href="#contact">聯絡</a>
+      </nav>
+      <button class="burger" id="burger" aria-label="開啟選單" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== 首頁主視覺 ===== -->
+    <section class="hero section" id="home">
+      <div class="container hero__grid">
+        <div class="hero__text">
+          <div class="hero__who">
+            <img class="avatar" id="heroAvatar" alt="" hidden />
+            <p class="eyebrow" data-bind="heroLabel"></p>
+          </div>
+          <h1 class="hero__title" data-bind="title"></h1>
+          <p class="hero__sub" data-bind="subtitle"></p>
+          <div class="hero__intro" id="heroIntro"></div>
+          <div class="hero__actions">
+            <a class="btn btn--dark" href="#works">看作品</a>
+            <a class="btn" href="#contact">合作洽詢</a>
+          </div>
+          <dl class="hero__facts" id="heroFacts"></dl>
+        </div>
+        <div class="hero__collage" id="heroStrip"></div>
+      </div>
+    </section>
+
+    <!-- ===== 作品 ===== -->
+    <section class="section" id="works">
+      <div class="container">
+        <div class="section__head">
+          <h2>作品 <span class="en">Works</span></h2>
+          <p class="muted">點照片可放大檢視，左右切換同一分類的作品</p>
+        </div>
+        <div class="tabs" id="tabs" role="tablist" aria-label="作品分類"></div>
+        <p class="cat-desc muted" id="catDesc"></p>
+        <div class="gallery" id="gallery"></div>
+        <p class="empty muted" id="empty" hidden>這個分類還沒有作品。</p>
+      </div>
+    </section>
+
+    <!-- ===== 關於 ===== -->
+    <section class="section section--soft" id="about">
+      <div class="container about">
+        <div class="about__text">
+          <h2>關於 <span class="en">About</span></h2>
+          <div class="about__body" id="aboutBody"></div>
+        </div>
+        <figure class="about__img" id="aboutImg" hidden><img alt="攝影師照片" loading="lazy" /></figure>
+      </div>
+    </section>
+
+    <!-- ===== 聯絡 ===== -->
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="section__head">
+          <h2>聯絡 <span class="en">Contact</span></h2>
+          <p class="muted">合作、邀約或想聊聊，歡迎私訊</p>
+        </div>
+        <div class="contact" id="contactCards"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year"></span> <span data-bind="title"></span></span>
+      <span class="muted">網站照片未經授權請勿轉載使用</span>
+    </div>
+  </footer>
+
+  <!-- ===== 固定社群按鈕 ===== -->
+  <aside class="float-social" id="floatSocial" aria-label="社群連結"></aside>
+
+  <!-- ===== 燈箱 ===== -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="照片檢視" hidden>
+    <div class="lb__top">
+      <span class="lb__count" id="lbCount"></span>
+      <button class="lb__close" id="lbClose" aria-label="關閉">&times;</button>
+    </div>
+    <button class="lb__nav lb__prev" id="lbPrev" aria-label="上一張">&#8249;</button>
+    <div class="lb__stage" id="lbStage"></div>
+    <button class="lb__nav lb__next" id="lbNext" aria-label="下一張">&#8250;</button>
+    <div class="lb__caption" id="lbCaption"></div>
+  </div>
+
+  <script src="assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>後台管理｜攝影集</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ink:#1a1a1a; --muted:#888; --line:#e6e6e4; --soft:#f7f7f5; --red:#c0392b; --green:#2e7d4f; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif; font-weight:300; color:var(--ink); background:var(--soft); font-size:15px; line-height:1.6; }
+    button, input, select, textarea { font:inherit; color:inherit; }
+    a { color:inherit; }
+    .wrap { width:min(1100px, 100% - 32px); margin:0 auto; }
+    header.top { background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10; }
+    header.top .wrap { display:flex; align-items:center; justify-content:space-between; height:60px; gap:12px; }
+    header.top h1 { font-size:1.05rem; font-weight:500; margin:0; letter-spacing:.08em; }
+    .top-actions { display:flex; gap:8px; align-items:center; }
+    .status { font-size:.82rem; color:var(--muted); }
+    .status.dirty { color:#b26a00; }
+    .btn { border:1px solid var(--ink); background:#fff; padding:7px 16px; border-radius:6px; cursor:pointer; font-size:.88rem; white-space:nowrap; }
+    .btn:hover { background:var(--soft); }
+    .btn.primary { background:var(--ink); color:#fff; }
+    .btn.primary:hover { opacity:.85; }
+    .btn.danger { border-color:var(--red); color:var(--red); }
+    .btn.sm { padding:4px 10px; font-size:.8rem; }
+    .btn:disabled { opacity:.4; cursor:default; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:22px; margin:20px 0; }
+    .card h2 { font-size:1rem; font-weight:500; margin:0 0 14px; }
+    .hint { color:var(--muted); font-size:.83rem; margin:4px 0 0; }
+    label.f { display:block; margin-bottom:14px; }
+    label.f > span { display:block; font-size:.83rem; color:#555; margin-bottom:4px; }
+    input[type=text], input[type=url], input[type=email], input[type=password], select, textarea {
+      width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fff;
+    }
+    textarea { min-height:90px; resize:vertical; }
+    input:focus, select:focus, textarea:focus { outline:none; border-color:var(--ink); }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 18px; }
+    nav.tabs { display:flex; gap:4px; margin-top:20px; border-bottom:1px solid var(--line); }
+    nav.tabs button { background:none; border:0; padding:10px 18px; cursor:pointer; border-bottom:2px solid transparent; color:var(--muted); }
+    nav.tabs button.on { color:var(--ink); border-bottom-color:var(--ink); }
+    .pane[hidden] { display:none; }
+
+    /* 分類列表 */
+    .cat-row { display:grid; grid-template-columns:1fr 1fr 2fr auto; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+    .cat-row:last-child { border-bottom:0; }
+    .cat-row .count { font-size:.8rem; color:var(--muted); }
+    .row-actions { display:flex; gap:6px; }
+
+    /* 照片管理 */
+    .toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:end; }
+    .toolbar label.f { margin:0; min-width:200px; }
+    .drop { border:1.5px dashed #ccc; border-radius:10px; padding:28px; text-align:center; color:var(--muted); cursor:pointer; background:#fff; transition:all .2s; }
+    .drop.over { border-color:var(--ink); color:var(--ink); background:var(--soft); }
+    .photos { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:14px; }
+    .ph { background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }
+    .ph .thumb { position:relative; aspect-ratio:1; background:var(--soft); }
+    .ph .thumb img, .ph .thumb iframe { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; border:0; }
+    .ph .thumb iframe { pointer-events:none; }
+    .ph .tag { position:absolute; top:8px; left:8px; background:rgba(0,0,0,.65); color:#fff; font-size:.7rem; padding:1px 8px; border-radius:99px; z-index:1; }
+    .ph .tag.new { background:#b26a00; left:auto; right:8px; }
+    .ph .body { padding:10px; display:flex; flex-direction:column; gap:6px; }
+    .ph .body input, .ph .body textarea { font-size:.85rem; padding:6px 8px; }
+    .ph .body textarea { min-height:54px; }
+    .ph .meta { display:flex; justify-content:space-between; align-items:center; font-size:.8rem; }
+    .ph .meta label { display:flex; gap:4px; align-items:center; cursor:pointer; }
+    .empty { text-align:center; color:var(--muted); padding:30px; }
+
+    /* 登入 */
+    .login { max-width:520px; margin:60px auto; }
+    ol.steps { padding-left:20px; font-size:.88rem; color:#555; }
+    ol.steps li { margin-bottom:4px; }
+    code { background:var(--soft); padding:1px 6px; border-radius:4px; font-size:.85em; }
+
+    /* 進度 */
+    .overlay { position:fixed; inset:0; background:rgba(255,255,255,.85); display:grid; place-items:center; z-index:50; }
+    .overlay[hidden] { display:none; }
+    .overlay .box { background:#fff; border:1px solid var(--line); border-radius:12px; padding:26px 30px; min-width:300px; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,.08); }
+    .bar { height:4px; background:var(--soft); border-radius:4px; overflow:hidden; margin-top:14px; }
+    .bar i { display:block; height:100%; width:0; background:var(--ink); transition:width .2s; }
+    .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 20px; border-radius:8px; font-size:.88rem; z-index:60; opacity:0; transition:opacity .3s; pointer-events:none; }
+    .toast.show { opacity:1; }
+    .toast.err { background:var(--red); }
+    .ig-preview { margin-top:10px; max-width:360px; }
+    .ig-preview iframe { width:100%; height:460px; border:1px solid var(--line); border-radius:8px; }
+    .img-pick { display:flex; gap:12px; align-items:center; }
+    .img-pick img { width:72px; height:72px; object-fit:cover; border-radius:6px; background:var(--soft); }
+
+    @media (max-width:720px) {
+      .grid2 { grid-template-columns:1fr; }
+      .cat-row { grid-template-columns:1fr 1fr; }
+      .cat-row .desc { grid-column:1 / -1; }
+      header.top .status { display:none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 登入：連接 GitHub ===== -->
+  <section class="wrap login" id="loginView" hidden>
+    <div class="card">
+      <h2>連接 GitHub 儲存庫</h2>
+      <p class="hint">後台會透過 GitHub API 直接把照片和資料存進你的儲存庫，GitHub Pages 約 1 分鐘後自動更新網站。金鑰只存在你這台電腦的瀏覽器裡。</p>
+      <div style="height:14px"></div>
+      <div class="grid2">
+        <label class="f"><span>GitHub 帳號（owner）</span><input type="text" id="cfgOwner" placeholder="例如 chihlun" autocomplete="off"></label>
+        <label class="f"><span>儲存庫名稱（repo）</span><input type="text" id="cfgRepo" placeholder="例如 photography" autocomplete="off"></label>
+      </div>
+      <div class="grid2">
+        <label class="f"><span>分支（branch）</span><input type="text" id="cfgBranch" value="main" autocomplete="off"></label>
+        <label class="f"><span>Personal Access Token</span><input type="password" id="cfgToken" placeholder="github_pat_..." autocomplete="off"></label>
+      </div>
+      <div class="grid2">
+        <label class="f"><span>設定後台密碼（至少 8 個字元）</span><input type="password" id="cfgPw" autocomplete="new-password"></label>
+        <label class="f"><span>再輸入一次密碼</span><input type="password" id="cfgPw2" autocomplete="new-password"></label>
+      </div>
+      <p class="hint" style="margin:-6px 0 14px">之後在這台電腦開後台只要輸入密碼。Token 會用這組密碼加密後才儲存。</p>
+      <button class="btn primary" id="btnLogin">連接並進入後台</button>
+      <details style="margin-top:18px">
+        <summary style="cursor:pointer;font-size:.88rem">如何取得 Token？</summary>
+        <ol class="steps">
+          <li>GitHub 右上角頭像 → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token</li>
+          <li>Repository access 選 <b>Only select repositories</b>，只勾這個攝影集儲存庫</li>
+          <li>Permissions → Repository permissions → <b>Contents：Read and write</b></li>
+          <li>產生後複製貼到上面（只會顯示一次）</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===== 輸入密碼解鎖 ===== -->
+  <section class="wrap login" id="unlockView" hidden>
+    <div class="card" style="max-width:380px;margin:0 auto;text-align:center">
+      <div style="font-size:2rem;line-height:1">🔒</div>
+      <h2 style="margin:10px 0 4px">攝影集後台</h2>
+      <p class="hint" id="unlockRepo"></p>
+      <div style="height:16px"></div>
+      <label class="f" style="text-align:left"><span>後台密碼</span><input type="password" id="unlockPw" autocomplete="current-password"></label>
+      <button class="btn primary" id="btnUnlock" style="width:100%">解鎖</button>
+      <p class="hint" style="margin-top:16px"><a href="#" id="btnReset">忘記密碼？重新設定</a></p>
+    </div>
+  </section>
+
+  <!-- ===== 後台主畫面 ===== -->
+  <div id="appView" hidden>
+    <header class="top">
+      <div class="wrap">
+        <h1>攝影集後台</h1>
+        <div class="top-actions">
+          <span class="status" id="status">已同步</span>
+          <a class="btn sm" href="../" target="_blank">看網站</a>
+          <button class="btn sm" id="btnLogout" title="上鎖後需重新輸入密碼">🔒 上鎖</button>
+          <button class="btn primary" id="btnSave">儲存並發布</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <nav class="tabs">
+        <button data-pane="photos" class="on">照片管理</button>
+        <button data-pane="cats">分類管理</button>
+        <button data-pane="settings">網站設定</button>
+      </nav>
+
+      <!-- 照片 -->
+      <section class="pane" id="pane-photos">
+        <div class="card">
+          <div class="toolbar">
+            <label class="f"><span>目前分類</span><select id="photoCat"></select></label>
+            <span class="hint" id="photoCount"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>上傳照片</h2>
+          <div class="drop" id="drop">把照片拖曳到這裡，或<b>點擊選擇</b>（可多選，會自動壓縮到長邊 2400px）</div>
+          <input type="file" id="fileInput" accept="image/*" multiple hidden>
+        </div>
+
+        <div class="card">
+          <h2>新增 Instagram 貼文</h2>
+          <label class="f"><span>IG 貼文或 Reels 連結</span><input type="url" id="igUrl" placeholder="https://www.instagram.com/p/XXXXXXXX/"></label>
+          <div class="grid2">
+            <label class="f"><span>標題（選填）</span><input type="text" id="igTitle"></label>
+            <label class="f"><span>說明（選填）</span><input type="text" id="igCaption"></label>
+          </div>
+          <label class="f"><span>封面圖（選填，沒放的話作品牆會直接顯示 IG 嵌入預覽）</span><input type="file" id="igCover" accept="image/*"></label>
+          <button class="btn" id="btnIgPreview">預覽</button>
+          <button class="btn primary" id="btnIgAdd">加入此分類</button>
+          <div class="ig-preview" id="igPreview"></div>
+        </div>
+
+        <div class="card">
+          <h2>此分類的作品 <span class="hint">（順序即網站顯示順序）</span></h2>
+          <div class="photos" id="photoList"></div>
+        </div>
+      </section>
+
+      <!-- 分類 -->
+      <section class="pane" id="pane-cats" hidden>
+        <div class="card">
+          <h2>新增分類</h2>
+          <div class="grid2">
+            <label class="f"><span>分類名稱</span><input type="text" id="newCatName" placeholder="例如：人像、街拍、樂團攝影"></label>
+            <label class="f"><span>網址代稱（英文，選填）</span><input type="text" id="newCatId" placeholder="例如 portrait"></label>
+          </div>
+          <label class="f"><span>分類簡介（選填）</span><input type="text" id="newCatDesc"></label>
+          <button class="btn primary" id="btnAddCat">新增分類</button>
+        </div>
+        <div class="card">
+          <h2>現有分類 <span class="hint">（順序即網站標籤順序）</span></h2>
+          <div id="catList"></div>
+        </div>
+      </section>
+
+      <!-- 設定 -->
+      <section class="pane" id="pane-settings" hidden>
+        <div class="card">
+          <h2>網站資訊</h2>
+          <label class="f"><span>網站名稱（主標題）</span><input type="text" data-set="title"></label>
+          <label class="f"><span>主標上方小字</span><input type="text" data-set="heroLabel" placeholder="例如：台北・人像／街拍／樂團攝影"></label>
+          <label class="f"><span>副標語（一句話）</span><input type="text" data-set="subtitle"></label>
+          <label class="f"><span>首頁自我介紹（空一行即分段）</span><textarea data-set="heroIntro" style="min-height:120px" placeholder="簡單介紹你是誰、拍什麼、想用照片傳達什麼"></textarea></label>
+          <label class="f"><span>大頭照（顯示在主視覺小字旁，選填）</span>
+            <div class="img-pick"><img id="avatarPreview" alt="" style="border-radius:50%"><input type="file" id="avatarFile" accept="image/*"><button class="btn sm danger" id="avatarClear">移除</button></div>
+          </label>
+          <span style="display:block;font-size:.83rem;color:#555;margin-bottom:4px">首頁重點數字（最多 3 組，留空就不顯示）</span>
+          <div id="factsEdit"></div>
+          <p class="hint" style="margin-bottom:14px">例如：「5 年」＋「攝影經驗」、「50+」＋「合作樂團」、「台北」＋「主要拍攝地區」</p>
+          <label class="f"><span>關於我（空一行即分段）</span><textarea data-set="about" style="min-height:160px"></textarea></label>
+          <label class="f"><span>關於我照片</span>
+            <div class="img-pick"><img id="aboutPreview" alt=""><input type="file" id="aboutFile" accept="image/*"><button class="btn sm danger" id="aboutClear">移除</button></div>
+          </label>
+        </div>
+        <div class="card">
+          <h2>社群與聯絡</h2>
+          <label class="f"><span>Instagram 網址</span><input type="url" data-set="instagram" placeholder="https://www.instagram.com/你的帳號/"></label>
+          <label class="f"><span>Threads 網址</span><input type="url" data-set="threads" placeholder="https://www.threads.net/@你的帳號"></label>
+          <label class="f"><span>Email（選填）</span><input type="email" data-set="email"></label>
+          <p class="hint">Instagram、Threads 有填才會出現在右下角固定按鈕與聯絡區。</p>
+        </div>
+        <div class="card">
+          <h2>後台密碼與安全</h2>
+          <label class="f"><span>目前的密碼</span><input type="password" id="curPw" autocomplete="current-password"></label>
+          <div class="grid2">
+            <label class="f"><span>新密碼（至少 8 個字元）</span><input type="password" id="newPw" autocomplete="new-password"></label>
+            <label class="f"><span>再輸入一次新密碼</span><input type="password" id="newPw2" autocomplete="new-password"></label>
+          </div>
+          <button class="btn primary" id="btnChangePw">變更密碼</button>
+          <p class="hint" style="margin-top:14px">密碼變更會立即生效，不需要按「儲存並發布」。密碼只保護這台電腦上的後台；在其他電腦或手機使用時，需各自設定一次。後台閒置 30 分鐘會自動上鎖。</p>
+          <div style="height:10px"></div>
+          <button class="btn danger sm" id="btnForget">從這台電腦移除 Token</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="overlay" id="overlay" hidden><div class="box"><div id="overlayText">處理中…</div><div class="bar"><i id="overlayBar"></i></div></div></div>
+  <div class="toast" id="toast"></div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

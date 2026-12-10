@@ -1,0 +1,232 @@
+/* =========================================================
+   攝影集網站 前台
+   資料來源：data/site.json（由後台 admin/ 編輯）
+   ========================================================= */
+(function () {
+  'use strict';
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s = '') => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const ICONS = {
+    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>',
+    threads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M16.6 11.2c-.4-2.6-2.1-3.9-4.5-3.9-2 0-3.4 1-4 2.4"/><path d="M16.6 11.2c2.3.9 3.3 2.6 3 4.5-.5 3-3.4 5.3-7.6 5.3C7 21 4 17.6 4 12S7 3 12 3c3.6 0 6.2 1.8 7.3 5"/><path d="M16.6 11.2c-3.6-.7-7.7-.3-7.5 2.6.2 2.4 4.5 2.9 6.3.5.7-.9 1.1-1.9 1.2-3.1z"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/></svg>',
+    top: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>'
+  };
+
+  let DATA = null;
+  let currentCat = 'all';
+  let lbList = [];
+  let lbIndex = 0;
+
+  /* ---------- 工具 ---------- */
+  function igInfo(url) {
+    const m = String(url || '').match(/instagram\.com\/(?:[^/]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i);
+    if (!m) return null;
+    const kind = m[1].toLowerCase() === 'reels' ? 'reel' : m[1].toLowerCase();
+    return { kind, code: m[2], url: `https://www.instagram.com/${kind}/${m[2]}/`, embed: `https://www.instagram.com/${kind}/${m[2]}/embed/` };
+  }
+  const ratioOf = p => {
+    if (p.w && p.h) return p.w / p.h;
+    return p.type === 'instagram' && !p.cover ? 0.62 : 1;
+  };
+  const catName = id => (DATA.categories.find(c => c.id === id) || {}).name || '';
+  const photosOf = id => DATA.photos.filter(p => p.category === id);
+
+  /* ---------- 建立照片格 ---------- */
+  function tile(p, onClick) {
+    const btn = document.createElement('button');
+    btn.className = 'g-item';
+    btn.style.setProperty('--r', ratioOf(p).toFixed(4));
+    btn.setAttribute('aria-label', `放大檢視：${p.title || catName(p.category)}`);
+
+    if (p.type === 'instagram' && !p.cover) {
+      const ig = igInfo(p.url);
+      if (ig) btn.innerHTML = `<iframe src="${ig.embed}" loading="lazy" scrolling="no" tabindex="-1" title="Instagram 貼文"></iframe>`;
+    } else {
+      const img = new Image();
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.alt = p.title || p.caption || catName(p.category);
+      img.onload = () => img.classList.add('is-loaded');
+      img.src = p.type === 'instagram' ? p.cover : p.src;
+      if (img.complete) img.classList.add('is-loaded');
+      btn.appendChild(img);
+    }
+    if (p.type === 'instagram') btn.insertAdjacentHTML('beforeend', '<span class="g-badge">IG</span>');
+    if (p.title || p.caption) btn.insertAdjacentHTML('beforeend', `<span class="g-cap">${esc(p.title || p.caption)}</span>`);
+    btn.addEventListener('click', onClick);
+    return btn;
+  }
+
+  /* ---------- 渲染 ---------- */
+  function renderSite() {
+    const s = DATA.site || {};
+    document.title = s.title || 'Photography';
+    document.querySelectorAll('[data-bind]').forEach(el => { el.textContent = s[el.dataset.bind] || ''; });
+
+    // 主視覺精選
+    const strip = $('#heroStrip');
+    let featured = DATA.photos.filter(p => p.featured);
+    if (!featured.length) featured = DATA.photos.filter(p => p.type === 'image');
+    featured = featured.slice(0, 3);
+    strip.classList.add('n' + featured.length);
+    featured.forEach(p => strip.appendChild(tile(p, () => openLightbox(p))));
+
+    // 自我介紹、大頭照、重點數字
+    $('#heroIntro').innerHTML = String(s.heroIntro || '').split(/\n{2,}/).filter(Boolean)
+      .map(t => `<p>${esc(t).replace(/\n/g, '<br>')}</p>`).join('');
+    if (s.avatar) { const a = $('#heroAvatar'); a.src = s.avatar; a.hidden = false; }
+    $('#heroFacts').innerHTML = (s.facts || []).filter(f => f && (f.value || f.label))
+      .map(f => `<div><dt>${esc(f.value)}</dt><dd>${esc(f.label)}</dd></div>`).join('');
+
+    // 關於
+    $('#aboutBody').innerHTML = String(s.about || '').split(/\n{2,}/).filter(Boolean)
+      .map(t => `<p>${esc(t).replace(/\n/g, '<br>')}</p>`).join('');
+    if (s.aboutImage) { const f = $('#aboutImg'); f.hidden = false; f.querySelector('img').src = s.aboutImage; }
+
+    // 聯絡卡片
+    const cards = [];
+    if (s.instagram) cards.push(['instagram', 'INSTAGRAM', handle(s.instagram), s.instagram]);
+    if (s.threads) cards.push(['threads', 'THREADS', handle(s.threads), s.threads]);
+    if (s.email) cards.push(['mail', 'EMAIL', s.email, 'mailto:' + s.email]);
+    $('#contactCards').innerHTML = cards.map(([ic, lb, txt, href]) =>
+      `<a class="c-card" href="${esc(href)}" target="_blank" rel="noopener">${ICONS[ic]}<span><small>${lb}</small>${esc(txt)}</span></a>`).join('');
+
+    // 固定社群按鈕
+    const fs = [];
+    if (s.instagram) fs.push(`<a class="fs-btn" href="${esc(s.instagram)}" target="_blank" rel="noopener" aria-label="Instagram">${ICONS.instagram}</a>`);
+    if (s.threads) fs.push(`<a class="fs-btn" href="${esc(s.threads)}" target="_blank" rel="noopener" aria-label="Threads">${ICONS.threads}</a>`);
+    fs.push(`<a class="fs-btn fs-top" id="toTop" href="#home" aria-label="回到頂端">${ICONS.top}</a>`);
+    $('#floatSocial').innerHTML = fs.join('');
+
+    $('#year').textContent = new Date().getFullYear();
+    renderTabs();
+    renderGallery();
+  }
+
+  function handle(url) {
+    const m = String(url).match(/(?:instagram\.com|threads\.(?:net|com))\/(@?[^/?#]+)/i);
+    return m ? '@' + m[1].replace(/^@/, '') : url;
+  }
+
+  function renderTabs() {
+    const tabs = [{ id: 'all', name: '全部' }, ...DATA.categories];
+    $('#tabs').innerHTML = tabs.map(c =>
+      `<button class="tab" role="tab" data-id="${esc(c.id)}" aria-selected="${c.id === currentCat}">${esc(c.name)}</button>`).join('');
+  }
+
+  function renderGallery() {
+    const g = $('#gallery');
+    g.innerHTML = '';
+    const list = currentCat === 'all' ? DATA.photos : photosOf(currentCat);
+    list.forEach(p => g.appendChild(tile(p, () => openLightbox(p))));
+    $('#empty').hidden = list.length > 0;
+    const cat = DATA.categories.find(c => c.id === currentCat);
+    $('#catDesc').textContent = cat && cat.description ? cat.description : '';
+  }
+
+  $('#tabs').addEventListener('click', e => {
+    const b = e.target.closest('.tab');
+    if (!b) return;
+    currentCat = b.dataset.id;
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t === b));
+    renderGallery();
+    history.replaceState(null, '', currentCat === 'all' ? '#works' : '#works/' + currentCat);
+  });
+
+  /* ---------- 燈箱：只在同一分類內切換 ---------- */
+  const lb = $('#lightbox');
+  function openLightbox(p) {
+    lbList = photosOf(p.category);
+    lbIndex = Math.max(0, lbList.indexOf(p));
+    lb.hidden = false;
+    document.body.style.overflow = 'hidden';
+    showLb();
+    $('#lbClose').focus();
+  }
+  function closeLightbox() {
+    lb.hidden = true;
+    $('#lbStage').innerHTML = '';
+    document.body.style.overflow = '';
+  }
+  function showLb() {
+    const p = lbList[lbIndex];
+    const stage = $('#lbStage');
+    const ig = p.type === 'instagram' ? igInfo(p.url) : null;
+    stage.innerHTML = ig
+      ? `<iframe src="${ig.embed}" title="Instagram 貼文" allowtransparency="true"></iframe>`
+      : `<img src="${esc(p.src)}" alt="${esc(p.title || p.caption || '')}">`;
+    $('#lbCount').textContent = `${catName(p.category)}　${lbIndex + 1} / ${lbList.length}`;
+    const parts = [];
+    if (p.title) parts.push(`<strong>${esc(p.title)}</strong>`);
+    if (p.caption) parts.push(esc(p.caption));
+    if (ig) parts.push(`<a href="${ig.url}" target="_blank" rel="noopener">在 Instagram 開啟</a>`);
+    $('#lbCaption').innerHTML = parts.join(' ');
+    $('#lbPrev').disabled = lbList.length < 2;
+    $('#lbNext').disabled = lbList.length < 2;
+    // 預載下一張
+    const n = lbList[(lbIndex + 1) % lbList.length];
+    if (n && n.type === 'image') new Image().src = n.src;
+  }
+  const step = d => { if (lbList.length < 2) return; lbIndex = (lbIndex + d + lbList.length) % lbList.length; showLb(); };
+
+  $('#lbPrev').addEventListener('click', () => step(-1));
+  $('#lbNext').addEventListener('click', () => step(1));
+  $('#lbClose').addEventListener('click', closeLightbox);
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.id === 'lbStage') closeLightbox(); });
+  document.addEventListener('keydown', e => {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+  let tx = 0, ty = 0;
+  lb.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  lb.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  /* ---------- 選單：漢堡、捲動狀態、錨點高亮 ---------- */
+  const burger = $('#burger'), links = $('#navLinks');
+  burger.addEventListener('click', () => {
+    const open = burger.getAttribute('aria-expanded') !== 'true';
+    burger.setAttribute('aria-expanded', open);
+    links.classList.toggle('is-open', open);
+  });
+  links.addEventListener('click', e => {
+    if (e.target.tagName === 'A') { burger.setAttribute('aria-expanded', 'false'); links.classList.remove('is-open'); }
+  });
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY > 10;
+    $('#nav').classList.toggle('is-scrolled', y);
+    const t = $('#toTop');
+    if (t) t.classList.toggle('is-show', window.scrollY > 600);
+  }, { passive: true });
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        links.querySelectorAll('a').forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + en.target.id));
+      }
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => io.observe(s));
+
+  /* ---------- 載入資料 ---------- */
+  fetch('data/site.json', { cache: 'no-store' })
+    .then(r => r.json())
+    .then(json => {
+      DATA = Object.assign({ site: {}, categories: [], photos: [] }, json);
+      const m = location.hash.match(/^#works\/(.+)$/);
+      if (m && DATA.categories.some(c => c.id === decodeURIComponent(m[1]))) currentCat = decodeURIComponent(m[1]);
+      renderSite();
+      if (m) $('#works').scrollIntoView();
+    })
+    .catch(err => {
+      console.error(err);
+      $('#gallery').innerHTML = '<p class="muted">讀取作品資料失敗。若在本機直接開啟檔案，請改用本機伺服器（見 README）。</p>';
+    });
+})();
