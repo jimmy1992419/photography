@@ -577,6 +577,7 @@
      網站設定
      ========================================================= */
   function renderSettings() {
+    if (typeof renderShare === 'function') renderShare();
     $$('[data-set]').forEach(el => { el.value = S.data.site[el.dataset.set] || ''; });
     [['aboutImage', '#aboutPreview'], ['avatar', '#avatarPreview']].forEach(([k, sel]) => {
       const v = S.data.site[k];
@@ -622,6 +623,90 @@
   }
   bindImageSetting('aboutImage', '#aboutFile', '#aboutClear', 'about');
   bindImageSetting('avatar', '#avatarFile', '#avatarClear', 'about');
+
+  /* ---------- 分享預覽（Open Graph） ---------- */
+  const DEFAULT_SHARE = 'images/share/og.jpg';
+  const shareImagePath = () => S.data.site.shareImage || DEFAULT_SHARE;
+  function renderShare() { $('#sharePreview').src = imgUrl(shareImagePath()) + (S.previews.has(shareImagePath()) ? '' : '?t=' + Date.now()); }
+  // 依「長邊鋪滿、上下取中間偏上」裁成 1200×630
+  async function cropShare(src) {
+    const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+    const W = 1200, H = 630, cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const k = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+    const w = im.naturalWidth * k, h = im.naturalHeight * k;
+    const x = (W - w) / 2, y = Math.min(0, Math.max(H - h, H * 0.45 - h * 0.45));
+    const ctx = cv.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(im, x, y, w, h);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.86));
+    const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(blob); });
+    return { b64, w: W, h: H, url: URL.createObjectURL(blob) };
+  }
+  async function setShareImage(src) {
+    overlay('產生分享縮圖…', 50);
+    try {
+      const img = await cropShare(src);
+      if (S.data.site.shareImage) forgetFile(S.data.site.shareImage);
+      else if (!S.pending.has(DEFAULT_SHARE)) S.toDelete.add(DEFAULT_SHARE);
+      S.data.site.shareImage = stage('share', img);
+      markDirty(); renderShare();
+      toast('分享縮圖已更新，記得按「儲存並發布」');
+    } catch (_) { toast('照片無法讀取', true); }
+    overlay(false);
+  }
+  $('#shareFile').addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (f) setShareImage(URL.createObjectURL(f));
+    e.target.value = '';
+  });
+  $('#shareFromFeatured').addEventListener('click', () => {
+    const real = S.data.photos.filter(p => p.src && !/^images\/sample\//.test(p.src));
+    const p = real.find(x => x.featured) || real[0];
+    if (!p) return toast('還沒有可用的作品照片', true);
+    setShareImage(imgUrl(p.src));
+  });
+
+  // 產生 index.html 裡 SHARE-META 區塊
+  function siteBaseUrl() {
+    return location.origin + location.pathname.replace(/admin\/.*$/, '');
+  }
+  function buildShareMeta() {
+    const s = S.data.site;
+    const a = v => esc(String(v || '').replace(/\s+/g, ' ').trim());
+    const title = a(s.title || 'Photography');
+    const desc = a(s.shareDescription || [s.subtitle, s.heroLabel ? s.heroLabel + '作品集。' : ''].filter(Boolean).join('')) || title;
+    const base = siteBaseUrl();
+    const img = base + shareImagePath();
+    return `<!-- SHARE-META:START（後台「分享預覽」存檔時會自動更新這一段，請勿手動刪除標記） -->
+  <title>${title}</title>
+  <meta name="description" content="${desc}" />
+  <link rel="canonical" href="${base}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:site_name" content="${title}" />
+  <meta property="og:title" content="${title}" />
+  <meta property="og:description" content="${desc}" />
+  <meta property="og:url" content="${base}" />
+  <meta property="og:image" content="${img}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="${title} 攝影作品" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${title}" />
+  <meta name="twitter:description" content="${desc}" />
+  <meta name="twitter:image" content="${img}" />
+  <!-- SHARE-META:END -->`;
+  }
+  async function syncShareMeta() {
+    const f = await getFile('index.html');
+    if (!f || !f.content) return;
+    const html = b64ToUtf8(f.content);
+    const re = /<!-- SHARE-META:START[\s\S]*?<!-- SHARE-META:END -->/;
+    if (!re.test(html)) return;
+    const next = html.replace(re, buildShareMeta());
+    if (next !== html) await putFile('index.html', utf8ToB64(next), '更新分享預覽資訊', f.sha);
+  }
   $$('[data-set]').forEach(el => el.addEventListener('input', () => {
     S.data.site[el.dataset.set] = el.value.trim();
     markDirty();
@@ -668,6 +753,8 @@
         r = await putFile(DATA_PATH, utf8ToB64(json), '更新攝影集資料', f && f.sha);
       }
       S.sha = r.content.sha;
+      overlay('更新分享預覽…', 100);
+      try { await syncShareMeta(); } catch (e) { console.warn('分享預覽更新失敗', e); }
       overlay(false);
       markDirty(false);
       renderPhotos();
