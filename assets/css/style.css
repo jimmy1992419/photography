@@ -103,12 +103,20 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
 .hero__collage.n2 .g-item { grid-row: 1 / 3; }
 .hero__collage .g-cap { display: none; }
 
-/* ---------- 分類標籤 ---------- */
-.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-.tab { background: none; border: 1px solid var(--line); padding: 6px 18px; border-radius: 999px; font-size: .88rem; color: #555; transition: all .2s; }
-.tab:hover { border-color: var(--ink); color: var(--ink); }
-.tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-.cat-desc { margin: 6px 0 22px; font-size: .9rem; min-height: 1em; }
+/* ---------- 分類區塊（由上往下排列） ---------- */
+.cat-jump { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: -6px 0 36px; font-size: .9rem; }
+.cat-jump:empty { display: none; }
+.cat-jump a { color: var(--muted); border-bottom: 1px solid transparent; transition: all .2s; }
+.cat-jump a::after { content: " ↓"; font-size: .8em; }
+.cat-jump a:hover { color: var(--ink); border-bottom-color: var(--ink); }
+.cat-block { scroll-margin-top: calc(var(--nav-h) + 16px); }
+.cat-block + .cat-block { margin-top: 88px; }
+.cat-block__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+.cat-block__no { font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 1.05rem; }
+.cat-block__head h3 { margin: 0; font-weight: 400; font-size: 1.35rem; letter-spacing: .1em; }
+.cat-block__head p { margin: 0; font-size: .9rem; flex: 1; min-width: 180px; }
+.cat-block__count { margin-left: auto; font-size: .78rem; color: var(--muted); letter-spacing: .1em; }
+.empty { text-align: center; padding: 60px 0; }
 
 /* ---------- 作品牆：直式＋橫式自動排版（Justified rows） ----------
    每張照片依「寬/高比例」決定佔寬，同一列高度一致，
@@ -136,8 +144,6 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
 }
 .g-item:hover .g-cap, .g-item:focus-visible .g-cap { opacity: 1; transform: none; }
 .g-badge { position: absolute; top: 10px; right: 10px; z-index: 2; background: rgba(255,255,255,.92); color: var(--ink); font-size: .7rem; padding: 2px 8px; border-radius: 999px; letter-spacing: .08em; }
-.empty { text-align: center; padding: 60px 0; }
-
 /* ---------- 關於 ---------- */
 .about { display: grid; grid-template-columns: 1.2fr .8fr; gap: 64px; align-items: center; }
 .about__body p { margin: 18px 0 0; color: #444; }
@@ -215,9 +221,9 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
   .hero__actions { margin-bottom: 36px; }
   .about { grid-template-columns: 1fr; gap: 32px; }
   .g-item .g-cap { display: none; }
-  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tab { flex: none; }
+  .cat-block + .cat-block { margin-top: 60px; }
+  .cat-block__head h3 { font-size: 1.2rem; }
+  .cat-jump { margin-bottom: 26px; }
   .lb__stage { padding: 0 8px; }
   .lb__nav { top: auto; bottom: 14px; transform: none; width: 44px; height: 44px; }
   .lb__caption { padding-inline: 64px; }

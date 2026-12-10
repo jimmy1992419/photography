@@ -16,7 +16,6 @@
   };
 
   let DATA = null;
-  let currentCat = 'all';
   let lbList = [];
   let lbIndex = 0;
 
@@ -100,8 +99,7 @@
     $('#floatSocial').innerHTML = fs.join('');
 
     $('#year').textContent = new Date().getFullYear();
-    renderTabs();
-    renderGallery();
+    renderWorks();
   }
 
   function handle(url) {
@@ -109,30 +107,34 @@
     return m ? '@' + m[1].replace(/^@/, '') : url;
   }
 
-  function renderTabs() {
-    const tabs = [{ id: 'all', name: '全部' }, ...DATA.categories];
-    $('#tabs').innerHTML = tabs.map(c =>
-      `<button class="tab" role="tab" data-id="${esc(c.id)}" aria-selected="${c.id === currentCat}">${esc(c.name)}</button>`).join('');
+  /* ---------- 作品：依分類由上往下排列 ---------- */
+  function renderWorks() {
+    const cats = DATA.categories.filter(c => photosOf(c.id).length);
+    // 分類快速跳轉（只是錨點，不會篩選）
+    $('#catJump').innerHTML = cats.length > 1
+      ? cats.map(c => `<a href="#cat-${esc(c.id)}">${esc(c.name)}</a>`).join('')
+      : '';
+    const wrap = $('#catSections');
+    wrap.innerHTML = '';
+    if (!cats.length) { wrap.innerHTML = '<p class="empty muted">作品整理中，敬請期待。</p>'; return; }
+    cats.forEach((c, i) => {
+      const list = photosOf(c.id);
+      const sec = document.createElement('section');
+      sec.className = 'cat-block';
+      sec.id = 'cat-' + c.id;
+      sec.innerHTML = `
+        <header class="cat-block__head">
+          <span class="cat-block__no">${String(i + 1).padStart(2, '0')}</span>
+          <h3>${esc(c.name)}</h3>
+          ${c.description ? `<p class="muted">${esc(c.description)}</p>` : ''}
+          <span class="cat-block__count">${list.length} 件作品</span>
+        </header>
+        <div class="gallery"></div>`;
+      const g = sec.querySelector('.gallery');
+      list.forEach(p => g.appendChild(tile(p, () => openLightbox(p))));
+      wrap.appendChild(sec);
+    });
   }
-
-  function renderGallery() {
-    const g = $('#gallery');
-    g.innerHTML = '';
-    const list = currentCat === 'all' ? DATA.photos : photosOf(currentCat);
-    list.forEach(p => g.appendChild(tile(p, () => openLightbox(p))));
-    $('#empty').hidden = list.length > 0;
-    const cat = DATA.categories.find(c => c.id === currentCat);
-    $('#catDesc').textContent = cat && cat.description ? cat.description : '';
-  }
-
-  $('#tabs').addEventListener('click', e => {
-    const b = e.target.closest('.tab');
-    if (!b) return;
-    currentCat = b.dataset.id;
-    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t === b));
-    renderGallery();
-    history.replaceState(null, '', currentCat === 'all' ? '#works' : '#works/' + currentCat);
-  });
 
   /* ---------- 燈箱：只在同一分類內切換 ---------- */
   const lb = $('#lightbox');
@@ -218,13 +220,14 @@
       DATA = Object.assign({ site: {}, categories: [], photos: [] }, json);
       // 前台只顯示有照片的作品（還沒補照片的 IG 項目先隱藏）
       DATA.photos = DATA.photos.filter(p => imgOf(p));
-      const m = location.hash.match(/^#works\/(.+)$/);
-      if (m && DATA.categories.some(c => c.id === decodeURIComponent(m[1]))) currentCat = decodeURIComponent(m[1]);
       renderSite();
-      if (m) $('#works').scrollIntoView();
+      // 支援舊網址 #works/分類 與 #cat-分類
+      const m = location.hash.match(/^#(?:works\/|cat-)(.+)$/);
+      const target = m && document.getElementById('cat-' + decodeURIComponent(m[1]));
+      if (target) target.scrollIntoView();
     })
     .catch(err => {
       console.error(err);
-      $('#gallery').innerHTML = '<p class="muted">讀取作品資料失敗。若在本機直接開啟檔案，請改用本機伺服器（見 README）。</p>';
+      $('#catSections').innerHTML = '<p class="muted">讀取作品資料失敗。若在本機直接開啟檔案，請改用本機伺服器（見 README）。</p>';
     });
 })();
