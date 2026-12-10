@@ -157,38 +157,61 @@
     requestAnimationFrame(() => document.querySelectorAll('.cat-block').forEach(applyCollapse));
   }
 
-  /* ---------- 每個分類預設只顯示兩排，其餘按「展開」 ---------- */
-  const MAX_ROWS = 2;
+  /* ---------- 作品牆排版：先決定排數，再把照片平均分到每一排 ----------
+     每一排都撐滿整列、照片維持原比例；不會留下孤單的最後一排。 */
+  const MAX_ROWS = 2;        // 每個分類預設只顯示兩排，其餘按「展開」
+  const MAX_ROW_SCALE = 1.8; // 單排最高不超過一般列高的倍數（例如分類只有一張直式照片）
+  // 找出最佳分排：每排撐滿寬度 W 時的高度盡量接近目標 H；太高的排（例如單張直式）重罰
+  function bestRows(rs, W, H, gap) {
+    const n = rs.length, pre = [0];
+    rs.forEach(r => pre.push(pre[pre.length - 1] + r));
+    const cost = (i, j) => {
+      const h = (W - gap * (j - i - 1)) / (pre[j] - pre[i]);
+      let c = Math.log(h / H) ** 2;
+      if (h > H * MAX_ROW_SCALE) c += 10;
+      return c;
+    };
+    const dp = [0], from = [0];
+    for (let j = 1; j <= n; j++) {
+      dp[j] = Infinity;
+      for (let i = Math.max(0, j - 12); i < j; i++) { // 一排最多 12 張
+        const c = dp[i] + cost(i, j);
+        if (c < dp[j]) { dp[j] = c; from[j] = i; }
+      }
+    }
+    const rows = [];
+    for (let j = n; j > 0; j = from[j]) rows.unshift([from[j], j]);
+    return rows;
+  }
+  function layoutGallery(g) {
+    if (!g._items) g._items = [...g.children];
+    const items = g._items;
+    const cs = getComputedStyle(g);
+    const W = g.clientWidth, gap = parseFloat(cs.rowGap) || 0;
+    const H = parseFloat(cs.getPropertyValue('--row-h')) || 300;
+    const rs = items.map(it => parseFloat(it.style.getPropertyValue('--r')) || 1);
+    g.innerHTML = '';
+    return bestRows(rs, W, H, gap).map(([i, j]) => {
+      const row = document.createElement('div');
+      row.className = 'g-row';
+      const sumR = rs.slice(i, j).reduce((a, b) => a + b, 0);
+      const maxW = sumR * H * MAX_ROW_SCALE + gap * (j - i - 1);
+      if (maxW < W) row.style.maxWidth = maxW + 'px'; // 撐滿會太大時，維持合理大小
+      items.slice(i, j).forEach(it => row.appendChild(it));
+      g.appendChild(row);
+      return { row, count: j - i };
+    });
+  }
   function applyCollapse(sec) {
     const g = sec.querySelector('.gallery');
     const btn = sec.querySelector('.cat-more button');
-    const items = [...g.children];
-    items.forEach(it => it.classList.remove('is-hidden'));
-    g.classList.remove('is-collapsed', 'fill-last');
-    // 依目前螢幕寬度算出每張照片在第幾排
-    const ys = items.map(it => Math.round(it.offsetTop)); // 先全部量完，再隱藏（隱藏會讓後面的照片重新排列）
-    const tops = [];
-    ys.forEach(y => { if (!tops.some(v => Math.abs(v - y) < 3)) tops.push(y); });
-    tops.sort((a, b) => a - b);
-    if (tops.length <= MAX_ROWS) { btn.parentNode.hidden = true; fixLastRow(g, items, ys, tops); return; }
+    const rows = layoutGallery(g);
+    if (rows.length <= MAX_ROWS) { btn.parentNode.hidden = true; return; }
     btn.parentNode.hidden = false;
-    if (sec.dataset.expanded === '1') { btn.textContent = '收合'; fixLastRow(g, items, ys, tops); return; }
-    const cut = tops[MAX_ROWS] - 2;
+    const expanded = sec.dataset.expanded === '1';
     let n = 0;
-    items.forEach((it, i) => { if (ys[i] >= cut) { it.classList.add('is-hidden'); n++; } });
-    g.classList.add('is-collapsed');
-    btn.textContent = `展開更多（還有 ${n} 件）`;
-  }
-  // 最後一排：撐滿整列後不會比一般列高太多（≤1.8 倍）就撐滿，避免單張照片縮在左邊
-  function fixLastRow(g, items, ys, tops) {
-    const lastTop = tops[tops.length - 1];
-    const row = items.filter((_, i) => Math.abs(ys[i] - lastTop) < 3);
-    if (!row.length) return;
-    const gap = parseFloat(getComputedStyle(g).columnGap) || 0;
-    const rowH = parseFloat(getComputedStyle(g).getPropertyValue('--row-h')) || 300;
-    const sumR = row.reduce((s, it) => s + (parseFloat(it.style.getPropertyValue('--r')) || 1), 0);
-    const fullH = (g.clientWidth - gap * (row.length - 1)) / sumR;
-    if (fullH <= rowH * 1.8) g.classList.add('fill-last');
+    rows.forEach((r, i) => { const hide = !expanded && i >= MAX_ROWS; r.row.hidden = hide; if (hide) n += r.count; });
+    btn.textContent = expanded ? '收合' : `展開更多（還有 ${n} 件）`;
   }
 
   function toggleSection(sec) {

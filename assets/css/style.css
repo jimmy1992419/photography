@@ -118,8 +118,6 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
 .cat-block__head p { margin: 0; font-size: .9rem; flex: 1; min-width: 180px; }
 .cat-block__count { margin-left: auto; font-size: .78rem; color: var(--muted); letter-spacing: .1em; }
 .empty { text-align: center; padding: 60px 0; }
-.g-item.is-hidden { display: none; }
-.gallery.is-collapsed::after, .gallery.fill-last::after { display: none; } /* 收合時第二排、或適合時最後一排撐滿整列 */
 .cat-more { text-align: center; margin-top: 26px; }
 .cat-more[hidden] { display: none; }
 .cat-more .btn { border-radius: 999px; padding: 9px 26px; font-size: .86rem; letter-spacing: .08em; background: #fff; color: var(--ink); }
@@ -128,8 +126,10 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
 /* ---------- 作品牆：直式＋橫式自動排版（Justified rows） ----------
    每張照片依「寬/高比例」決定佔寬，同一列高度一致，
    直式、橫式混排都不會被裁切成同一種形狀。 */
-.gallery { display: flex; flex-wrap: wrap; gap: var(--gap); }
-.gallery::after { content: ""; flex-grow: 999999; }
+.gallery { display: flex; flex-direction: column; gap: var(--gap); }
+.g-row { display: flex; gap: var(--gap); }
+.g-row[hidden] { display: none; }
+.g-row .g-item { flex: var(--r) 1 0; min-width: 0; }
 .g-item {
   --r: 1;
   position: relative; overflow: hidden;
@@ -225,7 +225,7 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
 
 /* ---------- 手機：漢堡選單 ---------- */
 @media (max-width: 768px) {
-  :root { --row-h: 150px; --gap: 6px; --nav-h: 60px; }
+  :root { --row-h: 200px; --gap: 6px; --nav-h: 60px; }
   .container, .nav__inner { width: calc(100% - 32px); }
   .burger { display: block; }
   .nav__links {
