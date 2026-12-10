@@ -52,7 +52,7 @@
       "h": 1800,
       "title": "",
       "caption": "範例照片，可在後台刪除",
-      "featured": true
+      "featured": false
     },
     {
       "id": "s02",
@@ -269,6 +269,17 @@
       "caption": "",
       "featured": false,
       "url": "https://www.instagram.com/p/DJ4Mf_rzHus/"
+    },
+    {
+      "id": "mxh9kn51793f",
+      "category": "portrait",
+      "type": "image",
+      "src": "images/portrait/mxh9kn52-an9yc.jpg",
+      "w": 2400,
+      "h": 1600,
+      "title": "",
+      "caption": "",
+      "featured": false
     }
   ]
 }
