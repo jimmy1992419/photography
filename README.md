@@ -71,3 +71,7 @@ python3 -m http.server 8000
 - iPhone 的 HEIC 格式部分瀏覽器無法讀取，請先轉成 JPG 再上傳。
 - Instagram 不開放其他網站直接抓取貼文原圖，所以 IG 匯入需要自己上傳照片；還沒補照片的 IG 項目不會出現在前台。
 - 要調整作品牆列高、留白、字型，改 `assets/css/style.css` 最上面的變數即可（`--row-h`、`--gap`）。
+
+## 更新程式時
+
+`index.html` 與 `admin/index.html` 引用 CSS／JS 時帶有 `?v=日期` 版本號。修改 `style.css`、`site.js` 或 `admin.js` 後，請一併更新這個版本號，訪客的瀏覽器才會抓新檔，不會新舊混用。
