@@ -44,61 +44,6 @@
   ],
   "photos": [
     {
-      "id": "s05",
-      "category": "street",
-      "type": "image",
-      "src": "images/sample/05.jpg",
-      "w": 1600,
-      "h": 1067,
-      "title": "",
-      "caption": "範例照片，可在後台刪除",
-      "featured": true
-    },
-    {
-      "id": "s06",
-      "category": "street",
-      "type": "image",
-      "src": "images/sample/06.jpg",
-      "w": 1200,
-      "h": 1800,
-      "title": "",
-      "caption": "範例照片，可在後台刪除",
-      "featured": false
-    },
-    {
-      "id": "s07",
-      "category": "street",
-      "type": "image",
-      "src": "images/sample/07.jpg",
-      "w": 1920,
-      "h": 1080,
-      "title": "",
-      "caption": "範例照片，可在後台刪除",
-      "featured": false
-    },
-    {
-      "id": "s08",
-      "category": "street",
-      "type": "image",
-      "src": "images/sample/08.jpg",
-      "w": 1200,
-      "h": 1500,
-      "title": "",
-      "caption": "範例照片，可在後台刪除",
-      "featured": false
-    },
-    {
-      "id": "s09",
-      "category": "street",
-      "type": "image",
-      "src": "images/sample/09.jpg",
-      "w": 1600,
-      "h": 1067,
-      "title": "",
-      "caption": "範例照片，可在後台刪除",
-      "featured": false
-    },
-    {
       "id": "mxh1qzqiwkc4",
       "category": "portrait",
       "type": "image",
