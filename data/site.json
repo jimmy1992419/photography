@@ -32,14 +32,14 @@
       "description": "自然光下的人物與情緒"
     },
     {
-      "id": "street",
-      "name": "街拍",
-      "description": "城市裡的偶然與日常"
-    },
-    {
       "id": "band",
       "name": "樂團攝影",
       "description": "Live house 與舞台現場"
+    },
+    {
+      "id": "street",
+      "name": "街拍",
+      "description": "城市裡的偶然與日常"
     }
   ],
   "photos": [
