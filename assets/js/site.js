@@ -154,14 +154,14 @@
       sec.appendChild(more);
       wrap.appendChild(sec);
     });
-    requestAnimationFrame(() => document.querySelectorAll('.cat-block').forEach(applyCollapse));
+    requestAnimationFrame(relayoutAll);
   }
 
   /* ---------- 作品牆排版：先決定排數，再把照片平均分到每一排 ----------
      每一排都撐滿整列、照片維持原比例；不會留下孤單的最後一排。 */
   const MAX_ROWS = 2;        // 每個分類預設只顯示兩排，其餘按「展開」
   const MAX_ROW_SCALE = 1.8; // 單排最高不超過一般列高的倍數（例如分類只有一張直式照片）
-  const MAX_CROP = 0.2;      // 為了讓每排等高，每張照片最多裁掉的比例（上下或左右）
+  let MAX_CROP = 0.25;        // 為了讓每排等高，每張照片最多裁掉的比例（上下或左右）；手機 0.3
   // 找出最佳分排：每排撐滿寬度 W 時的高度盡量接近目標 H；太高的排（例如單張直式）重罰
   function bestRows(rs, W, H, gap) {
     const n = rs.length, pre = [0];
@@ -186,25 +186,32 @@
     rows.cost = dp[n];
     return rows;
   }
-  // 每個分類挑一個最適合的列高（在基準列高的 75%～130% 之間），讓同一分類每排都等高
-  function bestLayout(rs, W, Hbase, gap) {
+  // 全站共用一個列高：在基準列高的 75%～130% 之間，挑出讓「所有分類」每排都最接近等高的高度
+  let GLOBAL_H = null;
+  function galleryInfo(g) {
+    if (!g._items) g._items = [...g.children];
+    const cs = getComputedStyle(g);
+    return {
+      items: g._items,
+      rs: g._items.map(it => parseFloat(it.style.getPropertyValue('--r')) || 1),
+      W: g.clientWidth, gap: parseFloat(cs.rowGap) || 0,
+      Hbase: parseFloat(cs.getPropertyValue('--row-h')) || 300
+    };
+  }
+  function chooseGlobalH(infos) {
+    if (!infos.length) return 300;
+    const Hbase = infos[0].Hbase;
     let best = null;
     for (let f = 0.75; f <= 1.3001; f += 0.025) {
       const H = Hbase * f;
-      const rows = bestRows(rs, W, H, gap);
-      const score = rows.cost + Math.log(f) ** 2 * 0.5; // 稍微偏好接近基準列高
-      if (!best || score < best.score) best = { rows, H, score };
+      const score = infos.reduce((s, x) => s + bestRows(x.rs, x.W, H, x.gap).cost, 0) + Math.log(f) ** 2 * 0.5 * infos.length;
+      if (!best || score < best.score) best = { H, score };
     }
-    return best;
+    return best.H;
   }
-  function layoutGallery(g) {
-    if (!g._items) g._items = [...g.children];
-    const items = g._items;
-    const cs = getComputedStyle(g);
-    const W = g.clientWidth, gap = parseFloat(cs.rowGap) || 0;
-    const Hbase = parseFloat(cs.getPropertyValue('--row-h')) || 300;
-    const rs = items.map(it => parseFloat(it.style.getPropertyValue('--r')) || 1);
-    const { rows: plan, H } = bestLayout(rs, W, Hbase, gap);
+  function layoutGallery(g, H) {
+    const { items, rs, W, gap } = galleryInfo(g);
+    const plan = bestRows(rs, W, H, gap);
     g.innerHTML = '';
     return plan.map(([i, j]) => {
       const row = document.createElement('div');
@@ -216,7 +223,7 @@
         row.style.maxWidth = maxW + 'px'; // 撐滿會太大時（例如分類只有一張），維持合理大小、不裁切
         row.style.height = (sumR ? (maxW - gap * (j - i - 1)) / sumR : H) + 'px';
       } else {
-        // 統一列高：每張照片最多裁掉 MAX_CROP，盡量讓每一排都是同樣高度 H
+        // 統一列高：每張照片最多裁掉 MAX_CROP，讓每一排都是同樣高度 H
         row.style.height = Math.min(fullH / (1 - MAX_CROP), Math.max(fullH * (1 - MAX_CROP), H)) + 'px';
       }
       items.slice(i, j).forEach(it => row.appendChild(it));
@@ -224,10 +231,17 @@
       return { row, count: j - i };
     });
   }
+  function relayoutAll() {
+    MAX_CROP = window.innerWidth <= 600 ? 0.3 : 0.25; // 手機縮圖小，可多裁一點換取整齊
+    const secs = [...document.querySelectorAll('.cat-block')];
+    GLOBAL_H = chooseGlobalH(secs.map(s => galleryInfo(s.querySelector('.gallery'))));
+    secs.forEach(applyCollapse);
+  }
   function applyCollapse(sec) {
     const g = sec.querySelector('.gallery');
     const btn = sec.querySelector('.cat-more button');
-    const rows = layoutGallery(g);
+    if (GLOBAL_H == null) GLOBAL_H = chooseGlobalH([galleryInfo(g)]);
+    const rows = layoutGallery(g, GLOBAL_H);
     if (rows.length <= MAX_ROWS) { btn.parentNode.hidden = true; return; }
     btn.parentNode.hidden = false;
     const expanded = sec.dataset.expanded === '1';
@@ -247,7 +261,7 @@
     if (window.innerWidth === lastW) return; // 手機捲動時網址列伸縮不重算
     lastW = window.innerWidth;
     clearTimeout(rzTimer);
-    rzTimer = setTimeout(() => document.querySelectorAll('.cat-block').forEach(applyCollapse), 200);
+    rzTimer = setTimeout(relayoutAll, 200);
   });
 
   /* ---------- 燈箱：只在同一分類內切換 ---------- */
