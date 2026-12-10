@@ -161,13 +161,15 @@
      每一排都撐滿整列、照片維持原比例；不會留下孤單的最後一排。 */
   const MAX_ROWS = 2;        // 每個分類預設只顯示兩排，其餘按「展開」
   const MAX_ROW_SCALE = 1.8; // 單排最高不超過一般列高的倍數（例如分類只有一張直式照片）
+  const MAX_CROP = 0.2;      // 為了讓每排等高，每張照片最多裁掉的比例（上下或左右）
   // 找出最佳分排：每排撐滿寬度 W 時的高度盡量接近目標 H；太高的排（例如單張直式）重罰
   function bestRows(rs, W, H, gap) {
     const n = rs.length, pre = [0];
     rs.forEach(r => pre.push(pre[pre.length - 1] + r));
     const cost = (i, j) => {
-      const h = (W - gap * (j - i - 1)) / (pre[j] - pre[i]);
-      let c = Math.log(h / H) ** 2;
+      const h = (W - gap * (j - i - 1)) / (pre[j] - pre[i]);   // 不裁切時的高度
+      const hEff = Math.min(h / (1 - MAX_CROP), Math.max(h * (1 - MAX_CROP), H)); // 允許少量裁切後的高度
+      let c = Math.log(hEff / H) ** 2 * 40 + Math.log(h / hEff) ** 2; // 先求等高，再求少裁
       if (h > H * MAX_ROW_SCALE) c += 10;
       return c;
     };
@@ -181,22 +183,42 @@
     }
     const rows = [];
     for (let j = n; j > 0; j = from[j]) rows.unshift([from[j], j]);
+    rows.cost = dp[n];
     return rows;
+  }
+  // 每個分類挑一個最適合的列高（在基準列高的 75%～130% 之間），讓同一分類每排都等高
+  function bestLayout(rs, W, Hbase, gap) {
+    let best = null;
+    for (let f = 0.75; f <= 1.3001; f += 0.025) {
+      const H = Hbase * f;
+      const rows = bestRows(rs, W, H, gap);
+      const score = rows.cost + Math.log(f) ** 2 * 0.5; // 稍微偏好接近基準列高
+      if (!best || score < best.score) best = { rows, H, score };
+    }
+    return best;
   }
   function layoutGallery(g) {
     if (!g._items) g._items = [...g.children];
     const items = g._items;
     const cs = getComputedStyle(g);
     const W = g.clientWidth, gap = parseFloat(cs.rowGap) || 0;
-    const H = parseFloat(cs.getPropertyValue('--row-h')) || 300;
+    const Hbase = parseFloat(cs.getPropertyValue('--row-h')) || 300;
     const rs = items.map(it => parseFloat(it.style.getPropertyValue('--r')) || 1);
+    const { rows: plan, H } = bestLayout(rs, W, Hbase, gap);
     g.innerHTML = '';
-    return bestRows(rs, W, H, gap).map(([i, j]) => {
+    return plan.map(([i, j]) => {
       const row = document.createElement('div');
       row.className = 'g-row';
       const sumR = rs.slice(i, j).reduce((a, b) => a + b, 0);
       const maxW = sumR * H * MAX_ROW_SCALE + gap * (j - i - 1);
-      if (maxW < W) row.style.maxWidth = maxW + 'px'; // 撐滿會太大時，維持合理大小
+      const fullH = (W - gap * (j - i - 1)) / sumR; // 不裁切、剛好撐滿時的高度
+      if (maxW < W) {
+        row.style.maxWidth = maxW + 'px'; // 撐滿會太大時（例如分類只有一張），維持合理大小、不裁切
+        row.style.height = (sumR ? (maxW - gap * (j - i - 1)) / sumR : H) + 'px';
+      } else {
+        // 統一列高：每張照片最多裁掉 MAX_CROP，盡量讓每一排都是同樣高度 H
+        row.style.height = Math.min(fullH / (1 - MAX_CROP), Math.max(fullH * (1 - MAX_CROP), H)) + 'px';
+      }
       items.slice(i, j).forEach(it => row.appendChild(it));
       g.appendChild(row);
       return { row, count: j - i };
