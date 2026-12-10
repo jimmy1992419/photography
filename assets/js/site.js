@@ -158,21 +158,33 @@
     const btn = sec.querySelector('.cat-more button');
     const items = [...g.children];
     items.forEach(it => it.classList.remove('is-hidden'));
-    g.classList.remove('is-collapsed');
+    g.classList.remove('is-collapsed', 'fill-last');
     // 依目前螢幕寬度算出每張照片在第幾排
     const ys = items.map(it => Math.round(it.offsetTop)); // 先全部量完，再隱藏（隱藏會讓後面的照片重新排列）
     const tops = [];
     ys.forEach(y => { if (!tops.some(v => Math.abs(v - y) < 3)) tops.push(y); });
     tops.sort((a, b) => a - b);
-    if (tops.length <= MAX_ROWS) { btn.parentNode.hidden = true; return; }
+    if (tops.length <= MAX_ROWS) { btn.parentNode.hidden = true; fixLastRow(g, items, ys, tops); return; }
     btn.parentNode.hidden = false;
-    if (sec.dataset.expanded === '1') { btn.textContent = '收合'; return; }
+    if (sec.dataset.expanded === '1') { btn.textContent = '收合'; fixLastRow(g, items, ys, tops); return; }
     const cut = tops[MAX_ROWS] - 2;
     let n = 0;
     items.forEach((it, i) => { if (ys[i] >= cut) { it.classList.add('is-hidden'); n++; } });
     g.classList.add('is-collapsed');
     btn.textContent = `展開更多（還有 ${n} 件）`;
   }
+  // 最後一排：撐滿整列後不會比一般列高太多（≤1.8 倍）就撐滿，避免單張照片縮在左邊
+  function fixLastRow(g, items, ys, tops) {
+    const lastTop = tops[tops.length - 1];
+    const row = items.filter((_, i) => Math.abs(ys[i] - lastTop) < 3);
+    if (!row.length) return;
+    const gap = parseFloat(getComputedStyle(g).columnGap) || 0;
+    const rowH = parseFloat(getComputedStyle(g).getPropertyValue('--row-h')) || 300;
+    const sumR = row.reduce((s, it) => s + (parseFloat(it.style.getPropertyValue('--r')) || 1), 0);
+    const fullH = (g.clientWidth - gap * (row.length - 1)) / sumR;
+    if (fullH <= rowH * 1.8) g.classList.add('fill-last');
+  }
+
   function toggleSection(sec) {
     const expanding = sec.dataset.expanded !== '1';
     sec.dataset.expanded = expanding ? '1' : '';

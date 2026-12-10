@@ -119,7 +119,7 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
 .cat-block__count { margin-left: auto; font-size: .78rem; color: var(--muted); letter-spacing: .1em; }
 .empty { text-align: center; padding: 60px 0; }
 .g-item.is-hidden { display: none; }
-.gallery.is-collapsed::after { display: none; } /* 收合時讓第二排也撐滿整列 */
+.gallery.is-collapsed::after, .gallery.fill-last::after { display: none; } /* 收合時第二排、或適合時最後一排撐滿整列 */
 .cat-more { text-align: center; margin-top: 26px; }
 .cat-more[hidden] { display: none; }
 .cat-more .btn { border-radius: 999px; padding: 9px 26px; font-size: .86rem; letter-spacing: .08em; background: #fff; color: var(--ink); }
