@@ -44,48 +44,16 @@
   ],
   "photos": [
     {
-      "id": "s01",
+      "id": "mxha5sa1f9yr",
       "category": "portrait",
       "type": "image",
-      "src": "images/sample/01.jpg",
-      "w": 1200,
-      "h": 1800,
+      "src": "images/portrait/mxha5sa1-sipw6.jpg",
+      "w": 2400,
+      "h": 1600,
       "title": "",
-      "caption": "範例照片，可在後台刪除",
-      "featured": false
-    },
-    {
-      "id": "s02",
-      "category": "portrait",
-      "type": "image",
-      "src": "images/sample/02.jpg",
-      "w": 1600,
-      "h": 1067,
-      "title": "",
-      "caption": "範例照片，可在後台刪除",
-      "featured": false
-    },
-    {
-      "id": "s03",
-      "category": "portrait",
-      "type": "image",
-      "src": "images/sample/03.jpg",
-      "w": 1200,
-      "h": 1500,
-      "title": "",
-      "caption": "範例照片，可在後台刪除",
-      "featured": false
-    },
-    {
-      "id": "s04",
-      "category": "portrait",
-      "type": "image",
-      "src": "images/sample/04.jpg",
-      "w": 1200,
-      "h": 1800,
-      "title": "",
-      "caption": "範例照片，可在後台刪除",
-      "featured": false
+      "caption": "",
+      "featured": true,
+      "url": "https://www.instagram.com/p/DbOAliVlI4b/"
     },
     {
       "id": "s05",
@@ -292,18 +260,6 @@
       "caption": "",
       "featured": false,
       "url": "https://www.instagram.com/p/DNDoL-6z7pT/"
-    },
-    {
-      "id": "mxha5sa1f9yr",
-      "category": "portrait",
-      "type": "image",
-      "src": "images/portrait/mxha5sa1-sipw6.jpg",
-      "w": 2400,
-      "h": 1600,
-      "title": "",
-      "caption": "",
-      "featured": true,
-      "url": "https://www.instagram.com/p/DbOAliVlI4b/"
     }
   ]
 }
