@@ -386,7 +386,7 @@
       return `
       <div class="ph" data-id="${esc(p.id)}">
         <div class="thumb">
-          ${/^images\/sample\//.test(path || '') ? '<span class="tag sample">範例・前台不顯示</span>' : (orient ? `<span class="tag">${orient}</span>` : '')}
+          ${/^images\/sample\//.test(path || '') ? '<span class="tag sample">範例・僅暫代首頁照片</span>' : (orient ? `<span class="tag">${orient}</span>` : '')}
           ${p.url ? '<span class="tag ig">IG</span>' : ''}
           ${isNew ? '<span class="tag new">未發布</span>' : ''}
           ${media}

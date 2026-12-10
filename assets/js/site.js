@@ -16,6 +16,7 @@
   };
 
   let DATA = null;
+  let SAMPLES = []; // 範例圖：只用來撐首頁三張照片的版面
   let lbList = [];
   let lbIndex = 0;
 
@@ -65,12 +66,18 @@
 
     // 主視覺精選
     const strip = $('#heroStrip');
-    let featured = DATA.photos.filter(p => p.featured);
-    if (!featured.length) featured = DATA.photos.slice();
-    featured = featured.slice(0, 3);
-    strip.classList.add('n' + featured.length);
-    if (!featured.length) { strip.hidden = true; $('.hero__grid').classList.add('no-photos'); }
-    featured.forEach(p => strip.appendChild(tile(p, () => openLightbox(p))));
+    // 首頁三張照片：先用「首頁精選」，不足用其他作品補，再不足暫用範例圖撐版面
+    const picks = DATA.photos.filter(p => p.featured);
+    DATA.photos.forEach(p => { if (picks.length < 3 && !picks.includes(p)) picks.push(p); });
+    [...SAMPLES].sort((a, b) => !!b.featured - !!a.featured).forEach(p => { if (picks.length < 3) picks.push(p); });
+    strip.classList.add('n' + picks.length);
+    if (!picks.length) { strip.hidden = true; $('.hero__grid').classList.add('no-photos'); }
+    picks.forEach(p => {
+      const isSample = SAMPLES.includes(p);
+      const el = tile(p, isSample ? () => {} : () => openLightbox(p));
+      if (isSample) { el.classList.add('is-sample'); el.tabIndex = -1; el.removeAttribute('aria-label'); }
+      strip.appendChild(el);
+    });
 
     // 自我介紹、大頭照、重點數字
     $('#heroIntro').innerHTML = String(s.heroIntro || '').split(/\n{2,}/).filter(Boolean)
@@ -267,7 +274,9 @@
     .then(json => {
       DATA = Object.assign({ site: {}, categories: [], photos: [] }, json);
       // 前台只顯示真正的作品：還沒補照片的 IG 項目、內建範例圖都不顯示
-      DATA.photos = DATA.photos.filter(p => imgOf(p) && !/^images\/sample\//.test(imgOf(p)));
+      const isSamplePath = p => /^images\/sample\//.test(imgOf(p));
+      SAMPLES = DATA.photos.filter(p => imgOf(p) && isSamplePath(p));
+      DATA.photos = DATA.photos.filter(p => imgOf(p) && !isSamplePath(p));
       renderSite();
       // 支援舊網址 #works/分類 與 #cat-分類
       const m = location.hash.match(/^#(?:works\/|cat-)(.+)$/);
