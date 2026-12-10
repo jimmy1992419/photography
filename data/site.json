@@ -44,50 +44,6 @@
   ],
   "photos": [
     {
-      "id": "s01",
-      "category": "portrait",
-      "type": "image",
-      "src": "images/sample/01.jpg",
-      "w": 1200,
-      "h": 1800,
-      "title": "",
-      "caption": "範例照片，可在後台刪除",
-      "featured": false
-    },
-    {
-      "id": "s02",
-      "category": "portrait",
-      "type": "image",
-      "src": "images/sample/02.jpg",
-      "w": 1600,
-      "h": 1067,
-      "title": "",
-      "caption": "範例照片，可在後台刪除",
-      "featured": false
-    },
-    {
-      "id": "s03",
-      "category": "portrait",
-      "type": "image",
-      "src": "images/sample/03.jpg",
-      "w": 1200,
-      "h": 1500,
-      "title": "",
-      "caption": "範例照片，可在後台刪除",
-      "featured": false
-    },
-    {
-      "id": "s04",
-      "category": "portrait",
-      "type": "image",
-      "src": "images/sample/04.jpg",
-      "w": 1200,
-      "h": 1800,
-      "title": "",
-      "caption": "範例照片，可在後台刪除",
-      "featured": false
-    },
-    {
       "id": "s05",
       "category": "street",
       "type": "image",
