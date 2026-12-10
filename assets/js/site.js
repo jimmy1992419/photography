@@ -72,12 +72,8 @@
     [...SAMPLES].sort((a, b) => !!b.featured - !!a.featured).forEach(p => { if (picks.length < 3) picks.push(p); });
     strip.classList.add('n' + picks.length);
     if (!picks.length) { strip.hidden = true; $('.hero__grid').classList.add('no-photos'); }
-    picks.forEach(p => {
-      const isSample = SAMPLES.includes(p);
-      const el = tile(p, isSample ? () => {} : () => openLightbox(p));
-      if (isSample) { el.classList.add('is-sample'); el.tabIndex = -1; el.removeAttribute('aria-label'); }
-      strip.appendChild(el);
-    });
+    // 點首頁照片：放大檢視，左右切換這三張
+    picks.forEach(p => strip.appendChild(tile(p, () => openLightbox(p, picks, '首頁精選'))));
 
     // 自我介紹、大頭照、重點數字
     $('#heroIntro').innerHTML = String(s.heroIntro || '').split(/\n{2,}/).filter(Boolean)
@@ -193,8 +189,10 @@
 
   /* ---------- 燈箱：只在同一分類內切換 ---------- */
   const lb = $('#lightbox');
-  function openLightbox(p) {
-    lbList = photosOf(p.category);
+  let lbLabel = null; // 有值時顯示這個名稱（例如首頁精選），否則顯示分類名
+  function openLightbox(p, list, label) {
+    lbList = list || photosOf(p.category);
+    lbLabel = label || null;
     lbIndex = Math.max(0, lbList.indexOf(p));
     lb.hidden = false;
     document.body.style.overflow = 'hidden';
@@ -211,7 +209,7 @@
     const stage = $('#lbStage');
     const ig = igInfo(p.url);
     stage.innerHTML = `<img src="${esc(imgOf(p))}" alt="${esc(p.title || p.caption || '')}">`;
-    $('#lbCount').textContent = `${catName(p.category)}　${lbIndex + 1} / ${lbList.length}`;
+    $('#lbCount').textContent = `${lbLabel || catName(p.category)}　${lbIndex + 1} / ${lbList.length}`;
     const parts = [];
     if (p.title) parts.push(`<strong>${esc(p.title)}</strong>`);
     if (p.caption) parts.push(esc(p.caption));
