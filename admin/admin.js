@@ -633,12 +633,19 @@
     const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
     const W = 1200, H = 630, cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
-    const k = Math.max(W / im.naturalWidth, H / im.naturalHeight);
-    const w = im.naturalWidth * k, h = im.naturalHeight * k;
-    const x = (W - w) / 2, y = Math.min(0, Math.max(H - h, H * 0.45 - h * 0.45));
     const ctx = cv.getContext('2d');
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(im, x, y, w, h);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    if (im.naturalWidth / im.naturalHeight < 1.5) {
+      // 直式或接近方形：整張完整放中間，左右留白，不裁切人物
+      const k = H / im.naturalHeight, w = im.naturalWidth * k;
+      ctx.drawImage(im, (W - w) / 2, 0, w, H);
+    } else {
+      // 橫式：鋪滿後上下取中間偏上
+      const k = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+      const w = im.naturalWidth * k, h = im.naturalHeight * k;
+      ctx.drawImage(im, (W - w) / 2, Math.min(0, Math.max(H - h, H * 0.45 - h * 0.45)), w, h);
+    }
     const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.86));
     const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(blob); });
     return { b64, w: W, h: H, url: URL.createObjectURL(blob) };
@@ -660,6 +667,10 @@
     if (f) setShareImage(URL.createObjectURL(f));
     e.target.value = '';
   });
+  $('#shareFromAbout').addEventListener('click', () => {
+    if (!S.data.site.aboutImage) return toast('還沒有上傳「關於我照片」', true);
+    setShareImage(imgUrl(S.data.site.aboutImage));
+  });
   $('#shareFromFeatured').addEventListener('click', () => {
     const real = S.data.photos.filter(p => p.src && !/^images\/sample\//.test(p.src));
     const p = real.find(x => x.featured) || real[0];
@@ -675,7 +686,7 @@
     const s = S.data.site;
     const a = v => esc(String(v || '').replace(/\s+/g, ' ').trim());
     const title = a(s.title || 'Photography');
-    const desc = a(s.shareDescription || [s.subtitle, s.heroLabel ? s.heroLabel + '作品集。' : ''].filter(Boolean).join('')) || title;
+    const desc = a(s.shareDescription || s.subtitle) || title;
     const base = siteBaseUrl();
     const img = base + shareImagePath();
     return `<!-- SHARE-META:START（後台「分享預覽」存檔時會自動更新這一段，請勿手動刪除標記） -->
@@ -691,7 +702,7 @@
   <meta property="og:image" content="${img}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="${title} 攝影作品" />
+  <meta property="og:image:alt" content="${title}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${title}" />
   <meta name="twitter:description" content="${desc}" />
