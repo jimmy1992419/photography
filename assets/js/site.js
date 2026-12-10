@@ -69,6 +69,7 @@
     if (!featured.length) featured = DATA.photos.slice();
     featured = featured.slice(0, 3);
     strip.classList.add('n' + featured.length);
+    if (!featured.length) { strip.hidden = true; $('.hero__grid').classList.add('no-photos'); }
     featured.forEach(p => strip.appendChild(tile(p, () => openLightbox(p))));
 
     // 自我介紹、大頭照、重點數字
@@ -116,7 +117,12 @@
       : '';
     const wrap = $('#catSections');
     wrap.innerHTML = '';
-    if (!cats.length) { wrap.innerHTML = '<p class="empty muted">作品整理中，敬請期待。</p>'; return; }
+    if (!cats.length) {
+      // 還沒有任何作品：整個作品區與選單的「作品」先隱藏
+      $('#works').hidden = true;
+      document.querySelectorAll('a[href="#works"]').forEach(a => a.hidden = true);
+      return;
+    }
     cats.forEach((c, i) => {
       const list = photosOf(c.id);
       const sec = document.createElement('section');
@@ -260,8 +266,8 @@
     .then(r => r.json())
     .then(json => {
       DATA = Object.assign({ site: {}, categories: [], photos: [] }, json);
-      // 前台只顯示有照片的作品（還沒補照片的 IG 項目先隱藏）
-      DATA.photos = DATA.photos.filter(p => imgOf(p));
+      // 前台只顯示真正的作品：還沒補照片的 IG 項目、內建範例圖都不顯示
+      DATA.photos = DATA.photos.filter(p => imgOf(p) && !/^images\/sample\//.test(imgOf(p)));
       renderSite();
       // 支援舊網址 #works/分類 與 #cat-分類
       const m = location.hash.match(/^#(?:works\/|cat-)(.+)$/);
