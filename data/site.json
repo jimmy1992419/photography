@@ -289,6 +289,28 @@
       "title": "",
       "caption": "",
       "featured": false
+    },
+    {
+      "id": "mxhju1vhq90t",
+      "category": "event",
+      "type": "image",
+      "src": "images/event/mxhju1vh-9vi55.jpg",
+      "w": 1600,
+      "h": 2400,
+      "title": "",
+      "caption": "",
+      "featured": false
+    },
+    {
+      "id": "mxhju1wbsulp",
+      "category": "event",
+      "type": "image",
+      "src": "images/event/mxhju1wb-2iynh.jpg",
+      "w": 1567,
+      "h": 1045,
+      "title": "",
+      "caption": "",
+      "featured": false
     }
   ]
 }
