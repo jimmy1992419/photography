@@ -161,7 +161,7 @@
      每一排都撐滿整列、照片維持原比例；不會留下孤單的最後一排。 */
   const MAX_ROWS = 2;        // 每個分類預設只顯示兩排，其餘按「展開」
   const MAX_ROW_SCALE = 1.8; // 單排最高不超過一般列高的倍數（例如分類只有一張直式照片）
-  let MAX_CROP = 0.25;        // 為了讓每排等高，每張照片最多裁掉的比例（上下或左右）；手機 0.3
+  let MAX_CROP = 0.05;        // 為了讓每排等高，每張照片最多裁掉的比例（上下或左右），由後台設定
   // 找出最佳分排：每排撐滿寬度 W 時的高度盡量接近目標 H；太高的排（例如單張直式）重罰
   function bestRows(rs, W, H, gap) {
     const n = rs.length, pre = [0];
@@ -232,7 +232,9 @@
     });
   }
   function relayoutAll() {
-    MAX_CROP = window.innerWidth <= 600 ? 0.3 : 0.25; // 手機縮圖小，可多裁一點換取整齊
+    // 裁切上限由後台「作品牆排版」設定（%），預設 5%：數字越小越不裁切，越大每排高度越一致
+    const pct = parseFloat((DATA && DATA.site && DATA.site.galleryCrop) ?? '');
+    MAX_CROP = Math.min(0.3, Math.max(0, isNaN(pct) ? 0.05 : pct / 100));
     const secs = [...document.querySelectorAll('.cat-block')];
     GLOBAL_H = chooseGlobalH(secs.map(s => galleryInfo(s.querySelector('.gallery'))));
     secs.forEach(applyCollapse);

@@ -276,6 +276,19 @@
           </label>
         </div>
         <div class="card">
+          <h2>作品牆排版</h2>
+          <label class="f"><span>照片裁切程度</span>
+            <select data-set="galleryCrop">
+              <option value="0">完全不裁切（每排高度差異最大）</option>
+              <option value="">幾乎不裁切・最多 5%（預設）</option>
+              <option value="10">少量裁切・最多 10%</option>
+              <option value="15">適度裁切・最多 15%</option>
+              <option value="25">最整齊・最多 25%（每排幾乎等高）</option>
+            </select>
+          </label>
+          <p class="hint">為了讓每一排撐滿整列又高度一致，作品牆縮圖可能會裁掉照片邊緣一點點；放大檢視時永遠是完整原圖。數字越小越完整，越大排版越整齊。</p>
+        </div>
+        <div class="card">
           <h2>社群與聯絡</h2>
           <label class="f"><span>Instagram 網址</span><input type="url" data-set="instagram" placeholder="https://www.instagram.com/你的帳號/"></label>
           <label class="f"><span>Threads 網址</span><input type="url" data-set="threads" placeholder="https://www.threads.net/@你的帳號"></label>
@@ -320,6 +333,6 @@
   <div class="overlay" id="overlay" hidden><div class="box"><div id="overlayText">處理中…</div><div class="bar"><i id="overlayBar"></i></div></div></div>
   <div class="toast" id="toast"></div>
 
-  <script src="admin.js?v=20261210-2150"></script>
+  <script src="admin.js?v=20261210-2200"></script>
 </body>
 </html>
