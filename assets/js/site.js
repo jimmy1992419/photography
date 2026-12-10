@@ -208,7 +208,8 @@
     const p = lbList[lbIndex];
     const stage = $('#lbStage');
     const ig = igInfo(p.url);
-    stage.innerHTML = `<img src="${esc(imgOf(p))}" alt="${esc(p.title || p.caption || '')}">`;
+    stage.innerHTML = `<img src="${esc(imgOf(p))}" alt="${esc(p.title || p.caption || '')}" draggable="false">`;
+    resetZoom();
     $('#lbCount').textContent = `${lbLabel || catName(p.category)}　${lbIndex + 1} / ${lbList.length}`;
     const parts = [];
     if (p.title) parts.push(`<strong>${esc(p.title)}</strong>`);
@@ -230,15 +231,124 @@
   document.addEventListener('keydown', e => {
     if (lb.hidden) return;
     if (e.key === 'Escape') closeLightbox();
+    if (e.key === '+' || e.key === '=') zoomBy(1.4);
+    if (e.key === '-' || e.key === '_') zoomBy(1 / 1.4);
+    if (e.key === '0') resetZoom();
+    if (zoom.s > 1 && e.key.startsWith('Arrow')) return; // 放大時方向鍵不換張
     if (e.key === 'ArrowLeft') step(-1);
     if (e.key === 'ArrowRight') step(1);
   });
   let tx = 0, ty = 0;
   lb.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
   lb.addEventListener('touchend', e => {
+    if (zoom.s > 1 || zoom.pinched) { if (!e.touches.length) zoom.pinched = false; return; }
     const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
   }, { passive: true });
+
+  /* ---------- 燈箱縮放：按鈕、滾輪、雙擊、雙指縮放、拖曳移動 ---------- */
+  const ZMIN = 1, ZMAX = 5;
+  const zoom = { s: 1, x: 0, y: 0, pinched: false };
+  const lbImg = () => $('#lbStage img');
+  function applyZoom(animate) {
+    const img = lbImg();
+    if (!img) return;
+    img.style.transition = animate ? 'transform .25s ease' : 'none';
+    img.style.transform = `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.s})`;
+    lb.classList.toggle('is-zoomed', zoom.s > 1.001);
+    $('#zoomReset').textContent = Math.round(zoom.s * 100) + '%';
+    $('#zoomOut').disabled = zoom.s <= ZMIN + 0.001;
+    $('#zoomIn').disabled = zoom.s >= ZMAX - 0.001;
+  }
+  function clampPan() {
+    const img = lbImg();
+    if (!img) return;
+    // 照片放大後的邊緣不要被拖離畫面太遠
+    const mx = Math.max(0, (img.offsetWidth * zoom.s - lb.clientWidth) / 2 + 40, img.offsetWidth * (zoom.s - 1) / 2);
+    const my = Math.max(0, (img.offsetHeight * zoom.s - lb.clientHeight) / 2 + 40, img.offsetHeight * (zoom.s - 1) / 2);
+    zoom.x = Math.min(mx, Math.max(-mx, zoom.x));
+    zoom.y = Math.min(my, Math.max(-my, zoom.y));
+  }
+  // 以畫面上某一點為中心縮放（clientX/Y）；不給座標就以照片中心
+  function setZoom(s, cx, cy, animate) {
+    const img = lbImg();
+    if (!img) return;
+    s = Math.min(ZMAX, Math.max(ZMIN, s));
+    if (s <= ZMIN + 0.001) { zoom.s = 1; zoom.x = 0; zoom.y = 0; applyZoom(animate); return; }
+    const r = img.getBoundingClientRect();
+    const bx = r.left + r.width / 2 - zoom.x, by = r.top + r.height / 2 - zoom.y; // 未位移時的照片中心
+    const px = (cx == null ? bx + zoom.x : cx) - bx, py = (cy == null ? by + zoom.y : cy) - by;
+    const k = s / zoom.s;
+    zoom.x = px - (px - zoom.x) * k;
+    zoom.y = py - (py - zoom.y) * k;
+    zoom.s = s;
+    clampPan();
+    applyZoom(animate);
+  }
+  const zoomBy = f => setZoom(zoom.s * f, null, null, true);
+  function resetZoom() { zoom.s = 1; zoom.x = 0; zoom.y = 0; applyZoom(false); }
+
+  $('#zoomIn').addEventListener('click', () => zoomBy(1.5));
+  $('#zoomOut').addEventListener('click', () => zoomBy(1 / 1.5));
+  $('#zoomReset').addEventListener('click', () => setZoom(1, null, null, true));
+
+  const stageEl = $('#lbStage');
+  stageEl.addEventListener('wheel', e => {
+    if (!lbImg()) return;
+    e.preventDefault();
+    setZoom(zoom.s * Math.exp(-e.deltaY * 0.0022), e.clientX, e.clientY, false);
+  }, { passive: false });
+  stageEl.addEventListener('dblclick', e => {
+    if (e.target.tagName !== 'IMG') return;
+    zoom.s > 1 ? setZoom(1, null, null, true) : setZoom(2.5, e.clientX, e.clientY, true);
+  });
+
+  // 拖曳移動與雙指縮放（Pointer Events，滑鼠與觸控通用）
+  const pts = new Map();
+  let pan = null, pinch = null, lastTap = 0;
+  stageEl.addEventListener('pointerdown', e => {
+    if (e.target.tagName !== 'IMG') return;
+    e.target.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) {
+      const [a, b] = [...pts.values()];
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: zoom.s };
+      pan = null; zoom.pinched = true;
+    } else if (zoom.s > 1) {
+      pan = { x: e.clientX, y: e.clientY, ox: zoom.x, oy: zoom.y, moved: false };
+      lb.classList.add('is-panning');
+    }
+  });
+  stageEl.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pts.size === 2) {
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      setZoom(pinch.s * d / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2, false);
+    } else if (pan) {
+      zoom.x = pan.ox + e.clientX - pan.x;
+      zoom.y = pan.oy + e.clientY - pan.y;
+      if (Math.abs(e.clientX - pan.x) + Math.abs(e.clientY - pan.y) > 4) pan.moved = true;
+      clampPan(); applyZoom(false);
+    }
+  });
+  function endPointer(e) {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if (pts.size < 2) pinch = null;
+    if (!pts.size) { pan = null; lb.classList.remove('is-panning'); if (zoom.s < 1.05) setZoom(1, null, null, true); }
+    // 手機點兩下：放大 / 還原
+    if (e.pointerType === 'touch' && e.type === 'pointerup' && !zoom.pinched) {
+      const now = Date.now();
+      if (now - lastTap < 300) {
+        zoom.s > 1 ? setZoom(1, null, null, true) : setZoom(2.5, e.clientX, e.clientY, true);
+        lastTap = 0;
+      } else lastTap = now;
+    }
+  }
+  ['pointerup', 'pointercancel'].forEach(t => stageEl.addEventListener(t, endPointer));
+  window.addEventListener('resize', () => { if (!lb.hidden && zoom.s > 1) { clampPan(); applyZoom(false); } });
 
   /* ---------- 選單：漢堡、捲動狀態、錨點高亮 ---------- */
   const burger = $('#burger'), links = $('#navLinks');

@@ -186,6 +186,20 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
 .lb__top { display: flex; justify-content: space-between; align-items: center; padding: 14px 22px; }
 .lb__count { font-size: .82rem; color: var(--muted); letter-spacing: .1em; }
 .lb__close { background: none; border: 0; font-size: 2rem; line-height: 1; width: 44px; height: 44px; }
+.lb__top { position: relative; z-index: 3; background: #fff; }
+.lb__zoom { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+.lb__zoom button { background: none; border: 0; width: 40px; height: 36px; font-size: 1.15rem; line-height: 1; color: var(--ink); transition: background .2s; }
+.lb__zoom button:hover:not([disabled]) { background: var(--soft); }
+.lb__zoom button[disabled] { opacity: .3; cursor: default; }
+.lb__zoom .lb__zoom-val { width: 62px; font-size: .78rem; letter-spacing: .05em; color: var(--muted); border-inline: 1px solid var(--line); }
+.lb__stage { overflow: hidden; position: relative; z-index: 1; }
+.lb__stage img { touch-action: none; user-select: none; -webkit-user-select: none; cursor: zoom-in; transform-origin: center center; will-change: transform; }
+.lightbox.is-zoomed .lb__stage img { cursor: grab; box-shadow: none; }
+.lightbox.is-panning .lb__stage img { cursor: grabbing; }
+.lightbox.is-zoomed .lb__nav { opacity: .35; }
+.lb__nav { z-index: 2; }
+.lb__caption { position: relative; z-index: 2; }
+.lb__caption { background: #fff; }
 .lb__stage { display: grid; place-items: center; padding: 0 80px; min-height: 0; }
 .lb__stage img { max-width: 100%; max-height: calc(100vh - 170px); object-fit: contain; box-shadow: 0 10px 40px rgba(0,0,0,.08); animation: lbIn .35s ease; }
 .lb__stage iframe { width: min(480px, 92vw); height: min(calc(100vh - 170px), 780px); border: 0; background: #fff; animation: lbIn .35s ease; }
@@ -232,6 +246,10 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
   .cat-block__head h3 { font-size: 1.2rem; }
   .cat-jump { margin-bottom: 26px; }
   .lb__stage { padding: 0 8px; }
+  .lb__top { padding: 10px 12px; gap: 8px; }
+  .lb__count { font-size: .72rem; max-width: 34vw; }
+  .lb__zoom button { width: 36px; height: 34px; }
+  .lb__zoom .lb__zoom-val { width: 52px; }
   .lb__nav { top: auto; bottom: 14px; transform: none; width: 44px; height: 44px; }
   .lb__caption { padding-inline: 64px; }
   .float-social { right: 14px; bottom: 16px; }
@@ -242,3 +260,6 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
   html { scroll-behavior: auto; }
   * { animation: none !important; transition: none !important; }
 }
+
+/* 只有鍵盤操作時才顯示焦點框 */
+.lightbox button:focus:not(:focus-visible) { outline: none; }

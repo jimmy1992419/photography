@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/style.css?v=20261210-1206" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261210-1630" />
 </head>
 <body>
   <a class="skip" href="#works">跳到作品</a>
@@ -101,6 +101,11 @@
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="照片檢視" hidden>
     <div class="lb__top">
       <span class="lb__count" id="lbCount"></span>
+      <div class="lb__zoom" role="group" aria-label="縮放">
+        <button type="button" id="zoomOut" aria-label="縮小">&minus;</button>
+        <button type="button" id="zoomReset" class="lb__zoom-val" aria-label="還原大小">100%</button>
+        <button type="button" id="zoomIn" aria-label="放大">+</button>
+      </div>
       <button class="lb__close" id="lbClose" aria-label="關閉">&times;</button>
     </div>
     <button class="lb__nav lb__prev" id="lbPrev" aria-label="上一張">&#8249;</button>
@@ -109,6 +114,6 @@
     <div class="lb__caption" id="lbCaption"></div>
   </div>
 
-  <script src="assets/js/site.js?v=20261210-1206"></script>
+  <script src="assets/js/site.js?v=20261210-1630"></script>
 </body>
 </html>
