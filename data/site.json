@@ -40,6 +40,11 @@
       "id": "street",
       "name": "街拍",
       "description": "城市裡的偶然與日常"
+    },
+    {
+      "id": "event",
+      "name": "活動紀錄",
+      "description": "活動現場側寫"
     }
   ],
   "photos": [
