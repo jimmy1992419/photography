@@ -207,7 +207,7 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
 .lightbox.is-zoomed .lb__stage img { cursor: grab; box-shadow: none; }
 .lightbox.is-panning .lb__stage img { cursor: grabbing; }
 .lightbox.is-zoomed .lb__nav { opacity: .35; }
-.lb__nav { z-index: 2; }
+.lb__nav { z-index: 4; } /* 永遠在照片說明之上，避免手機上被蓋住 */
 .lb__caption { position: relative; z-index: 2; }
 .lb__caption { background: #fff; }
 .lb__stage { display: grid; place-items: center; padding: 0 80px; min-height: 0; }
@@ -263,8 +263,10 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
   .lb__count { font-size: .72rem; max-width: 34vw; }
   .lb__zoom button { width: 36px; height: 34px; }
   .lb__zoom .lb__zoom-val { width: 52px; }
-  .lb__nav { top: auto; bottom: 14px; transform: none; width: 44px; height: 44px; }
-  .lb__caption { padding-inline: 64px; }
+  /* 手機：左右按鈕放在底部兩側，與照片說明並排；加大方便拇指點按 */
+  .lb__nav { top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); transform: none; width: 48px; height: 48px; font-size: 1.9rem; border-color: #d6d6d2; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  .lb__prev { left: 12px; } .lb__next { right: 12px; }
+  .lb__caption { padding: 14px 72px calc(18px + env(safe-area-inset-bottom)); min-height: 76px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 0; }
   .float-social { right: 14px; bottom: 16px; }
   .fs-btn { width: 42px; height: 42px; }
 }

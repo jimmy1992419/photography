@@ -296,7 +296,7 @@
     lb.hidden = false;
     document.body.style.overflow = 'hidden';
     showLb();
-    $('#lbClose').focus();
+    if (!matchMedia('(hover: none)').matches) $('#lbClose').focus(); // 觸控裝置不自動聚焦，避免出現焦點框
   }
   function closeLightbox() {
     lb.hidden = true;
