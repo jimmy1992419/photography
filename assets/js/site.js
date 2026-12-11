@@ -337,13 +337,48 @@
     if (e.key === 'ArrowLeft') step(-1);
     if (e.key === 'ArrowRight') step(1);
   });
-  let tx = 0, ty = 0;
-  lb.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  // 觸控手勢：左右滑換照片；往下滑關閉（照片跟著手指移動、背景漸淡）
+  let tx = 0, ty = 0, swipe = null;
+  const CLOSE_DIST = 110;
+  lb.addEventListener('touchstart', e => {
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+    swipe = e.touches.length === 1 && zoom.s <= 1 ? { dir: null } : null;
+  }, { passive: true });
+  lb.addEventListener('touchmove', e => {
+    if (!swipe || e.touches.length !== 1 || zoom.s > 1 || zoom.pinched) { swipe = null; return; }
+    const dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty;
+    if (!swipe.dir && Math.abs(dx) + Math.abs(dy) > 10) swipe.dir = Math.abs(dy) > Math.abs(dx) && dy > 0 ? 'down' : 'side';
+    if (swipe.dir !== 'down') return;
+    const d = Math.max(0, dy), img = lbImg();
+    if (img) { img.style.transition = 'none'; img.style.transform = `translate(${dx * 0.3}px, ${d}px) scale(${Math.max(0.8, 1 - d / 1500)})`; }
+    lb.style.transition = 'none';
+    lb.style.backgroundColor = `rgba(255,255,255,${Math.max(0.35, 1 - d / 450)})`;
+    lb.classList.add('is-dragging');
+  }, { passive: true });
+  function endDownSwipe(dy) {
+    const img = lbImg();
+    lb.classList.remove('is-dragging');
+    if (dy > CLOSE_DIST) {
+      // 往下滑出畫面後關閉
+      lb.style.transition = 'background-color .2s';
+      lb.style.backgroundColor = 'rgba(255,255,255,0)';
+      if (img) { img.style.transition = 'transform .2s ease, opacity .2s'; img.style.transform = `translateY(${window.innerHeight * 0.6}px) scale(.85)`; img.style.opacity = '0'; }
+      setTimeout(() => { closeLightbox(); lb.style.backgroundColor = ''; lb.style.transition = ''; }, 200);
+    } else {
+      // 距離不夠：彈回原位
+      lb.style.transition = 'background-color .2s';
+      lb.style.backgroundColor = '';
+      applyZoom(true);
+    }
+  }
   lb.addEventListener('touchend', e => {
-    if (zoom.s > 1 || zoom.pinched) { if (!e.touches.length) zoom.pinched = false; return; }
     const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (swipe && swipe.dir === 'down') { swipe = null; endDownSwipe(dy); return; }
+    swipe = null;
+    if (zoom.s > 1 || zoom.pinched) { if (!e.touches.length) zoom.pinched = false; return; }
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
   }, { passive: true });
+  lb.addEventListener('touchcancel', () => { if (swipe && swipe.dir === 'down') endDownSwipe(0); swipe = null; }, { passive: true });
 
   /* ---------- 燈箱縮放：按鈕、滾輪、雙擊、雙指縮放、拖曳移動 ---------- */
   const ZMIN = 1, ZMAX = 5;

@@ -278,3 +278,7 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
 
 /* 只有鍵盤操作時才顯示焦點框 */
 .lightbox button:focus:not(:focus-visible) { outline: none; }
+
+/* 往下滑關閉時，上下工具列淡出 */
+.lightbox.is-dragging .lb__top, .lightbox.is-dragging .lb__caption, .lightbox.is-dragging .lb__nav { opacity: 0; transition: opacity .15s; }
+.lightbox.is-dragging .lb__top, .lightbox.is-dragging .lb__caption { background: transparent; }
