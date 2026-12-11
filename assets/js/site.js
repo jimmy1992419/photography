@@ -213,7 +213,7 @@
       const h = (W - gap * (j - i - 1)) / (pre[j] - pre[i]);   // 不裁切時的高度
       const hEff = Math.min(h / (1 - MAX_CROP), Math.max(h * (1 - MAX_CROP), H)); // 允許少量裁切後的高度
       let c = Math.log(hEff / H) ** 2 * 40 + Math.log(h / hEff) ** 2; // 先求等高，再求少裁
-      if (h > H * MAX_ROW_SCALE) c += 10;
+      if (h > H * (W <= 600 ? 2.8 : MAX_ROW_SCALE)) c += 10;
       return c;
     };
     const dp = [0], from = [0];
@@ -260,14 +260,16 @@
       const row = document.createElement('div');
       row.className = 'g-row';
       const sumR = rs.slice(i, j).reduce((a, b) => a + b, 0);
-      const maxW = sumR * H * MAX_ROW_SCALE + gap * (j - i - 1);
+      const maxW = sumR * H * (W <= 600 ? 2.8 : MAX_ROW_SCALE) + gap * (j - i - 1); // 手機上允許單張照片撐滿螢幕寬
       const fullH = (W - gap * (j - i - 1)) / sumR; // 不裁切、剛好撐滿時的高度
       if (maxW < W) {
+        row.classList.add('is-capped');
         row.style.maxWidth = maxW + 'px'; // 撐滿會太大時（例如分類只有一張），維持合理大小、不裁切
         row.style.height = (sumR ? (maxW - gap * (j - i - 1)) / sumR : H) + 'px';
       } else {
         // 統一列高：每張照片最多裁掉 MAX_CROP，讓每一排都是同樣高度 H
-        row.style.height = Math.min(fullH / (1 - MAX_CROP), Math.max(fullH * (1 - MAX_CROP), H)) + 'px';
+        row.style.height = (plan.length === 1 && j - i === 1 ? fullH // 整個分類只有一張：不必對齊別張，完整顯示不裁切
+          : Math.min(fullH / (1 - MAX_CROP), Math.max(fullH * (1 - MAX_CROP), H))) + 'px';
       }
       items.slice(i, j).forEach(it => row.appendChild(it));
       g.appendChild(row);

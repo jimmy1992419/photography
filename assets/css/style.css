@@ -136,7 +136,8 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
 .gallery { display: flex; flex-direction: column; gap: var(--gap); }
 .g-row { display: flex; gap: var(--gap); }
 .g-row[hidden] { display: none; }
-.g-row .g-item { flex: var(--r) 1 0; min-width: 0; height: 100%; }
+.g-row.is-capped { width: 100%; margin-inline: auto; } /* 單張照片撐滿會太大時：維持適當大小並置中 */
+.g-row .g-item { flex: calc(var(--r) * 100) 1 0; min-width: 0; height: 100%; } /* ×100：比例總和小於 1 時也能撐滿整排 */
 .g-row .g-item::before { display: none; }
 .g-row .g-item img { object-position: 50% 35%; } /* 需要裁切時偏向保留上半部（人臉） */
 .g-item {

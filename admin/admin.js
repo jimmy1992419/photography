@@ -452,7 +452,7 @@
       const v = e.target.value.trim();
       if (!v) { delete p.url; markDirty(); renderPhotos(); return; }
       const post = postInfo(v);
-      if (!post) return toast('不是有效的 IG 或 Threads 貼文連結', true);
+      if (!post) return toast('不是有效的 IG 或 Threads「貼文」連結（例如 threads.com/@帳號/post/…），個人頁連結不行', true);
       p.url = post.url; markDirty(); renderPhotos();
     }
     if (e.target.matches('[data-fill]')) fillPhoto(p, e.target.files[0]);
@@ -569,7 +569,7 @@
   $('#btnIgAdd').addEventListener('click', async () => {
     if (!S.curCat) return toast('請先新增分類', true);
     const ig = postInfo($('#igUrl').value);
-    if (!ig) return toast('不是有效的 IG 或 Threads 貼文連結', true);
+    if (!ig) return toast('不是有效的 IG 或 Threads「貼文」連結（例如 threads.com/@帳號/post/…），個人頁連結不行', true);
     const files = [...$('#igCover').files];
     if (!files.length) return toast('請上傳這篇貼文的照片（輪播貼文可一次選多張）', true);
     const title = $('#igTitle').value.trim(), caption = $('#igCaption').value.trim();
