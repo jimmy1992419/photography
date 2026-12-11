@@ -105,12 +105,24 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
 .hero__grid.no-photos { grid-template-columns: 1fr; max-width: 760px; }
 
 /* ---------- 分類區塊（由上往下排列） ---------- */
-.cat-jump { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: -6px 0 36px; font-size: .9rem; }
+/* 分類快速跳轉：清楚的膠囊按鈕 */
+.cat-jump {
+  position: sticky; top: var(--nav-h); z-index: 30;
+  display: flex; flex-wrap: wrap; gap: 10px; margin: -4px 0 40px; padding: 12px 0;
+  background: rgba(255, 255, 255, .94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
 .cat-jump:empty { display: none; }
-.cat-jump a { color: var(--muted); border-bottom: 1px solid transparent; transition: all .2s; }
-.cat-jump a::after { content: " ↓"; font-size: .8em; }
-.cat-jump a:hover { color: var(--ink); border-bottom-color: var(--ink); }
-.cat-block { scroll-margin-top: calc(var(--nav-h) + 16px); }
+.cat-jump a {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 20px; border: 1px solid #cfcfcb; border-radius: 999px;
+  font-size: 1rem; font-weight: 400; color: var(--ink); letter-spacing: .08em; background: #fff;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.cat-jump a small { font-size: .75rem; color: var(--muted); letter-spacing: 0; transition: color .2s; }
+.cat-jump a:hover { border-color: var(--ink); }
+.cat-jump a.is-active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.cat-jump a.is-active small { color: rgba(255, 255, 255, .7); }
+.cat-block { scroll-margin-top: calc(var(--nav-h) + 76px); }
 .cat-block + .cat-block { margin-top: 88px; }
 .cat-block__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
 .cat-block__no { font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 1.05rem; }
@@ -247,7 +259,9 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
   .g-item .g-cap { display: none; }
   .cat-block + .cat-block { margin-top: 60px; }
   .cat-block__head h3 { font-size: 1.2rem; }
-  .cat-jump { margin-bottom: 26px; }
+  .cat-jump { margin: -4px -16px 26px; padding: 10px 16px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .cat-jump::-webkit-scrollbar { display: none; }
+  .cat-jump a { flex: none; padding: 8px 16px; font-size: .95rem; }
   .lb__stage { padding: 0 8px; }
   .lb__top { padding: 10px 12px; gap: 8px; }
   .lb__count { font-size: .72rem; max-width: 34vw; }

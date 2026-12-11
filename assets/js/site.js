@@ -123,7 +123,7 @@
     const cats = DATA.categories.filter(c => photosOf(c.id).length);
     // 分類快速跳轉（只是錨點，不會篩選）
     $('#catJump').innerHTML = cats.length > 1
-      ? cats.map(c => `<a href="#cat-${esc(c.id)}">${esc(c.name)}</a>`).join('')
+      ? cats.map(c => `<a href="#cat-${esc(c.id)}" data-cat="${esc(c.id)}">${esc(c.name)}<small>${photosOf(c.id).length}</small></a>`).join('')
       : '';
     const wrap = $('#catSections');
     wrap.innerHTML = '';
@@ -156,6 +156,25 @@
       wrap.appendChild(sec);
     });
     requestAnimationFrame(relayoutAll);
+    watchActiveCat();
+  }
+
+  // 捲動時，把目前看到的分類按鈕標成黑底
+  let catObserver;
+  function watchActiveCat() {
+    if (catObserver) catObserver.disconnect();
+    const links = [...document.querySelectorAll('#catJump a')];
+    if (!links.length) return;
+    const visible = new Map();
+    catObserver = new IntersectionObserver(entries => {
+      entries.forEach(en => visible.set(en.target.id, en.isIntersecting));
+      const cur = [...document.querySelectorAll('.cat-block')].find(s => visible.get(s.id));
+      links.forEach(a => a.classList.toggle('is-active', !!cur && a.getAttribute('href') === '#' + cur.id));
+      // 手機上按鈕列可左右滑：讓目前分類的按鈕保持在可見範圍
+      const bar = $('#catJump'), on = bar.querySelector('.is-active');
+      if (on && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: on.offsetLeft - 16, behavior: 'smooth' });
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    document.querySelectorAll('.cat-block').forEach(s => catObserver.observe(s));
   }
 
   /* ---------- 作品牆排版：先決定排數，再把照片平均分到每一排 ----------
