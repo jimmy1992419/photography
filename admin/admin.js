@@ -673,11 +673,147 @@
     if (!S.data.site.aboutImage) return toast('還沒有上傳「關於我照片」', true);
     setShareImage(imgUrl(S.data.site.aboutImage));
   });
-  $('#shareFromFeatured').addEventListener('click', () => {
-    const real = S.data.photos.filter(p => p.src && !/^images\/sample\//.test(p.src));
-    const p = real.find(x => x.featured) || real[0];
-    if (!p) return toast('還沒有可用的作品照片', true);
-    setShareImage(imgUrl(p.src));
+  /* ---- 用首頁第一屏畫面生成分享封面 ----
+     在背景開啟網站首頁（1520×798，與 1200×630 同比例），讀取第一屏每個元素的
+     位置與樣式，用同樣字體重畫到 canvas，再縮成 1200×630。 */
+  const CAP_W = 1520, CAP_H = 798;
+  function loadHomeFrame() {
+    return new Promise((resolve, reject) => {
+      const f = document.createElement('iframe');
+      f.setAttribute('aria-hidden', 'true');
+      f.style.cssText = `position:fixed;left:-${CAP_W + 200}px;top:0;width:${CAP_W}px;height:${CAP_H}px;border:0;opacity:0;pointer-events:none;`;
+      f.src = '../?capture=' + Date.now();
+      const timer = setTimeout(() => { f.remove(); reject(new Error('首頁載入逾時')); }, 25000);
+      f.onload = async () => {
+        try {
+          const d = f.contentDocument, w = f.contentWindow;
+          // 等首頁資料與照片都出現
+          for (let i = 0; i < 100 && !d.querySelector('.hero__collage img, .hero__grid.no-photos'); i++) await new Promise(r => setTimeout(r, 100));
+          d.querySelectorAll('img').forEach(im => { im.loading = 'eager'; });
+          await Promise.all([...d.querySelectorAll('.nav img, .hero img')].map(im =>
+            im.complete && im.naturalWidth ? 0 : new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 8000); })));
+          await d.fonts.ready;
+          w.scrollTo(0, 0);
+          await new Promise(r => setTimeout(r, 400));
+          clearTimeout(timer);
+          resolve(f);
+        } catch (e) { clearTimeout(timer); f.remove(); reject(e); }
+      };
+      document.body.appendChild(f);
+    });
+  }
+  const isVisible = (el, w) => {
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+      const cs = w.getComputedStyle(n);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
+      if (n.classList.contains('float-social') || n.classList.contains('skip')) return false;
+    }
+    return true;
+  };
+  const transparent = c => !c || c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c);
+  function drawCover(ctx, im, r, cs) {
+    // 依 object-fit: cover 與 object-position 計算要擷取的原圖範圍
+    const iw = im.naturalWidth, ih = im.naturalHeight;
+    if (!iw || !ih) return;
+    const k = Math.max(r.width / iw, r.height / ih);
+    const sw = r.width / k, sh = r.height / k;
+    const pos = (cs.objectPosition || '50% 50%').split(' ').map(v => v.endsWith('%') ? parseFloat(v) / 100 : 0.5);
+    ctx.drawImage(im, (iw - sw) * pos[0], (ih - sh) * (pos[1] ?? 0.5), sw, sh, r.left, r.top, r.width, r.height);
+  }
+  async function captureHomeHero() {
+    const f = await loadHomeFrame();
+    try {
+      const d = f.contentDocument, w = f.contentWindow;
+      const S2 = 2400 / CAP_W; // 先畫成兩倍大，再縮小，文字比較銳利
+      const cv = document.createElement('canvas');
+      cv.width = 2400; cv.height = Math.round(CAP_H * S2);
+      const ctx = cv.getContext('2d');
+      ctx.scale(S2, S2);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, CAP_W, CAP_H);
+      const inView = r => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < CAP_H && r.right > 0 && r.left < CAP_W;
+      const els = [...d.querySelectorAll('.nav, .nav *, .hero, .hero *')].filter(el => isVisible(el, w));
+      // 1) 背景與框線
+      for (const el of els) {
+        const r = el.getBoundingClientRect(), cs = w.getComputedStyle(el);
+        if (!inView(r) || el.tagName === 'IMG') continue;
+        if (!transparent(cs.backgroundColor) && !el.classList.contains('nav')) { ctx.fillStyle = cs.backgroundColor; ctx.fillRect(r.left, r.top, r.width, r.height); }
+        [['Top', r.left, r.top, r.width, 0], ['Bottom', r.left, r.bottom, r.width, 0], ['Left', r.left, r.top, 0, r.height], ['Right', r.right, r.top, 0, r.height]].forEach(([side, x, y, ww, hh]) => {
+          const bw = parseFloat(cs['border' + side + 'Width']), bc = cs['border' + side + 'Color'];
+          if (bw > 0 && !transparent(bc) && cs['border' + side + 'Style'] !== 'none') {
+            ctx.fillStyle = bc;
+            ctx.fillRect(side === 'Right' ? x - bw : x, side === 'Bottom' ? y - bw : y, ww || bw, hh || bw);
+          }
+        });
+      }
+      // 選單目前頁面的底線（CSS 偽元素）
+      els.filter(el => el.matches('.nav__links a.is-active')).forEach(el => {
+        const r = el.getBoundingClientRect(), pc = w.getComputedStyle(el, '::after');
+        ctx.fillStyle = pc.backgroundColor && !transparent(pc.backgroundColor) ? pc.backgroundColor : '#1a1a1a';
+        ctx.fillRect(r.left, r.bottom + 2 - 1, r.width, 1);
+      });
+      // 2) 照片（含圓形大頭照）
+      for (const im of els.filter(el => el.tagName === 'IMG')) {
+        const r = im.getBoundingClientRect(), cs = w.getComputedStyle(im);
+        if (!inView(r) || !im.complete) continue;
+        ctx.save();
+        if (parseFloat(cs.borderTopLeftRadius) >= r.width / 2 - 1) { ctx.beginPath(); ctx.arc(r.left + r.width / 2, r.top + r.height / 2, r.width / 2, 0, Math.PI * 2); ctx.clip(); }
+        else { ctx.beginPath(); ctx.rect(r.left, r.top, r.width, r.height); ctx.clip(); }
+        drawCover(ctx, im, r, cs);
+        ctx.restore();
+      }
+      // 3) 文字：逐字取得位置，用相同字體畫上去（字距、換行都與網頁一致）
+      const walker = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT);
+      const range = d.createRange();
+      const jobs = [];
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const p = n.parentElement;
+        if (!n.nodeValue.trim() || !p || !p.closest('.nav, .hero') || !isVisible(p, w)) continue;
+        const cs = w.getComputedStyle(p);
+        const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        jobs.push({ n, cs, font });
+      }
+      // 確保 canvas 用到的字體子集都已下載
+      await Promise.all(jobs.map(j => document.fonts.load(j.font, j.n.nodeValue).catch(() => {})));
+      for (const { n, cs, font } of jobs) {
+        ctx.font = font;
+        ctx.fillStyle = cs.color;
+        ctx.textBaseline = 'alphabetic';
+        const text = n.nodeValue;
+        for (let i = 0; i < text.length; i++) {
+          if (/\s/.test(text[i])) continue;
+          range.setStart(n, i); range.setEnd(n, i + 1);
+          const r = range.getBoundingClientRect();
+          if (!inView(r)) continue;
+          const m = ctx.measureText(text[i]);
+          const asc = m.fontBoundingBoxAscent ?? parseFloat(cs.fontSize) * 0.88;
+          const desc = m.fontBoundingBoxDescent ?? parseFloat(cs.fontSize) * 0.24;
+          const base = r.top + (r.height - (asc + desc)) / 2 + asc;
+          ctx.fillText(text[i], r.left, base);
+        }
+      }
+      // 縮成 1200×630
+      const out = document.createElement('canvas');
+      out.width = 1200; out.height = 630;
+      const o = out.getContext('2d');
+      o.imageSmoothingQuality = 'high';
+      o.drawImage(cv, 0, 0, 1200, 630);
+      const blob = await new Promise(r => out.toBlob(r, 'image/jpeg', 0.9));
+      const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(blob); });
+      return { b64, w: 1200, h: 630, url: URL.createObjectURL(blob) };
+    } finally { f.remove(); }
+  }
+  $('#shareFromHome').addEventListener('click', async () => {
+    if (S.dirty && !confirm('封面會依照「已發布」的首頁產生。你有尚未儲存的變更，要先繼續用目前已發布的首頁產生嗎？\n（想反映最新內容，請先按「儲存並發布」，等 1～2 分鐘後再產生）')) return;
+    overlay('依首頁第一屏產生封面…', 40);
+    try {
+      const img = await captureHomeHero();
+      if (S.data.site.shareImage) forgetFile(S.data.site.shareImage);
+      else if (!S.pending.has(DEFAULT_SHARE)) S.toDelete.add(DEFAULT_SHARE);
+      S.data.site.shareImage = stage('share', img);
+      markDirty(); renderShare();
+      toast('已依首頁第一屏產生封面，記得按「儲存並發布」');
+    } catch (e) { console.error(e); toast('產生失敗：' + e.message, true); }
+    overlay(false);
   });
 
   // 產生 index.html 裡 SHARE-META 區塊

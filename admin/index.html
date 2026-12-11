@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
   <title>後台管理｜攝影集</title>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet" />
+  <!-- 與網站相同的字體（產生分享封面時會用到） -->
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet" />
   <style>
     :root { --ink:#1a1a1a; --muted:#888; --line:#e6e6e4; --soft:#f7f7f5; --red:#c0392b; --green:#2e7d4f; }
     * { box-sizing:border-box; }
@@ -300,12 +301,12 @@
           <p class="hint" style="margin:-6px 0 14px">把網址分享出去時顯示的標題、描述與縮圖。按「儲存並發布」時會自動更新。</p>
           <label class="f"><span>網頁標題（瀏覽器分頁與分享卡片標題；留空則為「網站名稱 │ 副標語」）</span><input type="text" data-set="shareTitle" maxlength="70" placeholder="留空即自動組合"></label>
           <label class="f"><span>分享描述（留空則直接使用「副標語」）</span><textarea data-set="shareDescription" style="min-height:70px" maxlength="160" placeholder="留空即使用副標語"></textarea></label>
-          <span style="display:block;font-size:.83rem;color:#555;margin-bottom:6px">分享縮圖（1200×630 橫幅；直式照片會完整置中、左右留白）</span>
+          <span style="display:block;font-size:.83rem;color:#555;margin-bottom:6px">分享縮圖（1200×630 橫幅）：可上傳照片、用關於我照片，或依首頁第一屏畫面自動生成</span>
           <div class="share-prev"><img id="sharePreview" alt="分享縮圖預覽"></div>
           <div class="img-pick" style="margin-top:10px">
             <input type="file" id="shareFile" accept="image/*">
             <button class="btn sm" id="shareFromAbout" type="button">用關於我照片</button>
-            <button class="btn sm" id="shareFromFeatured" type="button">用首頁第一張照片</button>
+            <button class="btn sm" id="shareFromHome" type="button">用首頁第一屏畫面生成</button>
           </div>
           <p class="hint">LINE、Facebook 會快取舊的預覽，更新後可能要過一段時間才會換成新的。</p>
         </div>
@@ -334,6 +335,6 @@
   <div class="overlay" id="overlay" hidden><div class="box"><div id="overlayText">處理中…</div><div class="bar"><i id="overlayBar"></i></div></div></div>
   <div class="toast" id="toast"></div>
 
-  <script src="admin.js?v=20261211-1345"></script>
+  <script src="admin.js?v=20261211-1610"></script>
 </body>
 </html>
