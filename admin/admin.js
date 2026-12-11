@@ -365,6 +365,11 @@
   $('#photoCat').addEventListener('change', e => { S.curCat = e.target.value; renderPhotos(); });
 
   function igInfo(url) {
+    const share = String(url || '').match(/instagram\.com\/share\/(?:(p|reel|reels)\/)?([A-Za-z0-9_-]+)/i);
+    if (share) { // 分享短連結：會自動跳轉到原貼文，原樣保留（去掉追蹤參數）
+      const u = `https://www.instagram.com/share/${share[1] ? share[1] + '/' : ''}${share[2]}/`;
+      return { kind: 'share', code: share[2], url: u, embed: null };
+    }
     const m = String(url || '').match(/instagram\.com\/(?:[^/]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i);
     if (!m) return null;
     const kind = m[1].toLowerCase() === 'reels' ? 'reel' : m[1].toLowerCase();
@@ -377,6 +382,8 @@
     if (m) return { platform: 'threads', url: `https://www.threads.com/${m[1]}/post/${m[2]}` };
     m = s.match(/threads\.(?:net|com)\/t\/([A-Za-z0-9_-]+)/i);
     if (m) return { platform: 'threads', url: `https://www.threads.com/t/${m[1]}` };
+    m = s.match(/threads\.(?:net|com)\/share\/([A-Za-z0-9_-]+)/i); // 分享選單的短連結，會自動跳轉到原貼文
+    if (m) return { platform: 'threads', url: `https://www.threads.com/share/${m[1]}` };
     return null;
   }
   // 貼文連結（IG 或 Threads）
@@ -452,7 +459,7 @@
       const v = e.target.value.trim();
       if (!v) { delete p.url; markDirty(); renderPhotos(); return; }
       const post = postInfo(v);
-      if (!post) return toast('不是有效的 IG 或 Threads「貼文」連結（例如 threads.com/@帳號/post/…），個人頁連結不行', true);
+      if (!post) return toast('不是有效的 IG 或 Threads「貼文」連結（貼文網址或分享連結都可以，個人頁連結不行）', true);
       p.url = post.url; markDirty(); renderPhotos();
     }
     if (e.target.matches('[data-fill]')) fillPhoto(p, e.target.files[0]);
@@ -562,14 +569,15 @@
   /* ---------- IG 貼文 ---------- */
   $('#btnIgPreview').addEventListener('click', () => {
     const v = $('#igUrl').value, ig = igInfo(v), th = threadsInfo(v);
-    $('#igPreview').innerHTML = ig ? `<iframe src="${ig.embed}"></iframe>`
+    $('#igPreview').innerHTML = ig && ig.embed ? `<iframe src="${ig.embed}"></iframe>`
+      : ig ? `<p class="hint">分享短連結無法在後台預覽，可<a href="${ig.url}" target="_blank" rel="noopener">開新分頁確認</a>。</p>`
       : th ? `<p class="hint">Threads 貼文無法在後台預覽，可<a href="${th.url}" target="_blank" rel="noopener">開新分頁確認</a>。</p>`
       : '<p class="hint">請貼上公開的 IG 貼文（/p/、/reel/）或 Threads 貼文連結</p>';
   });
   $('#btnIgAdd').addEventListener('click', async () => {
     if (!S.curCat) return toast('請先新增分類', true);
     const ig = postInfo($('#igUrl').value);
-    if (!ig) return toast('不是有效的 IG 或 Threads「貼文」連結（例如 threads.com/@帳號/post/…），個人頁連結不行', true);
+    if (!ig) return toast('不是有效的 IG 或 Threads「貼文」連結（貼文網址或分享連結都可以，個人頁連結不行）', true);
     const files = [...$('#igCover').files];
     if (!files.length) return toast('請上傳這篇貼文的照片（輪播貼文可一次選多張）', true);
     const title = $('#igTitle').value.trim(), caption = $('#igCaption').value.trim();

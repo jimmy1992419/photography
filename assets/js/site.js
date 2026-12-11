@@ -22,6 +22,11 @@
 
   /* ---------- 工具 ---------- */
   function igInfo(url) {
+    const share = String(url || '').match(/instagram\.com\/share\/(?:(p|reel|reels)\/)?([A-Za-z0-9_-]+)/i);
+    if (share) { // 分享短連結：會自動跳轉到原貼文，原樣保留（去掉追蹤參數）
+      const u = `https://www.instagram.com/share/${share[1] ? share[1] + '/' : ''}${share[2]}/`;
+      return { kind: 'share', code: share[2], url: u, embed: null };
+    }
     const m = String(url || '').match(/instagram\.com\/(?:[^/]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i);
     if (!m) return null;
     const kind = m[1].toLowerCase() === 'reels' ? 'reel' : m[1].toLowerCase();
@@ -34,6 +39,8 @@
     if (m) return { platform: 'threads', url: `https://www.threads.com/${m[1]}/post/${m[2]}` };
     m = s.match(/threads\.(?:net|com)\/t\/([A-Za-z0-9_-]+)/i);
     if (m) return { platform: 'threads', url: `https://www.threads.com/t/${m[1]}` };
+    m = s.match(/threads\.(?:net|com)\/share\/([A-Za-z0-9_-]+)/i); // 分享選單的短連結，會自動跳轉到原貼文
+    if (m) return { platform: 'threads', url: `https://www.threads.com/share/${m[1]}` };
     return null;
   }
   // 貼文連結（IG 或 Threads）
