@@ -119,50 +119,6 @@
       "featured": false
     },
     {
-      "id": "s10",
-      "category": "band",
-      "type": "image",
-      "src": "images/sample/10.jpg",
-      "w": 1600,
-      "h": 1067,
-      "title": "",
-      "caption": "範例照片，可在後台刪除",
-      "featured": true
-    },
-    {
-      "id": "s11",
-      "category": "band",
-      "type": "image",
-      "src": "images/sample/11.jpg",
-      "w": 1200,
-      "h": 1800,
-      "title": "",
-      "caption": "範例照片，可在後台刪除",
-      "featured": false
-    },
-    {
-      "id": "s12",
-      "category": "band",
-      "type": "image",
-      "src": "images/sample/12.jpg",
-      "w": 1600,
-      "h": 1067,
-      "title": "",
-      "caption": "範例照片，可在後台刪除",
-      "featured": false
-    },
-    {
-      "id": "s13",
-      "category": "band",
-      "type": "image",
-      "src": "images/sample/13.jpg",
-      "w": 1200,
-      "h": 1500,
-      "title": "",
-      "caption": "範例照片，可在後台刪除",
-      "featured": false
-    },
-    {
       "id": "mxh1xf20ag3b",
       "category": "street",
       "type": "image",
