@@ -64,6 +64,7 @@
     // 分頁標題：後台有填「分享標題」就用它，否則用「網站名稱 │ 副標語」
     document.title = s.shareTitle || [s.title || 'Photography', s.subtitle].filter(Boolean).join(' │ ');
     document.querySelectorAll('[data-bind]').forEach(el => { el.textContent = s[el.dataset.bind] || ''; });
+    $('[data-bind="heroLabel"]').textContent = heroLabelText(s);
 
     // 主視覺精選
     const strip = $('#heroStrip');
@@ -111,6 +112,14 @@
 
     $('#year').textContent = new Date().getFullYear();
     renderWorks();
+  }
+
+  // 主標上方小字：「地區・風格分類」，分類自動依作品區同步（只列出有作品的分類，順序同後台）
+  function heroLabelText(s) {
+    if (s.heroLabelAuto === false) return s.heroLabel || '';
+    const loc = s.heroLocation != null ? s.heroLocation : String(s.heroLabel || '').split('・')[0];
+    const cats = DATA.categories.filter(c => photosOf(c.id).length).map(c => c.name);
+    return [loc, cats.join('／')].filter(Boolean).join('・');
   }
 
   function handle(url) {

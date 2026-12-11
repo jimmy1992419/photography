@@ -289,6 +289,7 @@
   $$('nav.tabs button').forEach(b => b.addEventListener('click', () => {
     $$('nav.tabs button').forEach(x => x.classList.toggle('on', x === b));
     $$('.pane').forEach(p => p.hidden = p.id !== 'pane-' + b.dataset.pane);
+    if (b.dataset.pane === 'settings') renderHeroLabel();
   }));
 
   function renderAll() { renderCatSelect(); renderPhotos(); renderCats(); renderSettings(); }
@@ -578,7 +579,32 @@
   /* =========================================================
      網站設定
      ========================================================= */
+  // 主標上方小字（自動帶入分類）
+  function heroPreviewText() {
+    const s = S.data.site;
+    if (s.heroLabelAuto === false) return s.heroLabel || '';
+    const loc = s.heroLocation != null ? s.heroLocation : String(s.heroLabel || '').split('・')[0];
+    const cats = S.data.categories.filter(c => S.data.photos.some(p => p.category === c.id && (p.src || p.cover) && !/^images\/sample\//.test(p.src || p.cover))).map(c => c.name);
+    return [loc, cats.join('／')].filter(Boolean).join('・');
+  }
+  function renderHeroLabel() {
+    const s = S.data.site, auto = s.heroLabelAuto !== false;
+    $('#heroAuto').checked = auto;
+    $('#heroAutoBox').hidden = !auto;
+    $('#heroManualBox').hidden = auto;
+    const locInput = $('[data-set="heroLocation"]');
+    if (s.heroLocation == null) locInput.value = String(s.heroLabel || '').split('・')[0];
+    $('#heroPreview').textContent = heroPreviewText() || '（空白）';
+  }
+  $('#heroAuto').addEventListener('change', e => {
+    S.data.site.heroLabelAuto = e.target.checked;
+    if (!e.target.checked && !S.data.site.heroLabel) S.data.site.heroLabel = heroPreviewText();
+    markDirty(); renderSettings();
+  });
+  document.addEventListener('input', e => { if (e.target.matches('[data-set="heroLocation"], [data-set="heroLabel"]')) renderHeroLabel(); });
+
   function renderSettings() {
+    setTimeout(renderHeroLabel, 0);
     if (typeof renderShare === 'function') renderShare();
     $$('[data-set]').forEach(el => { el.value = S.data.site[el.dataset.set] || ''; });
     [['aboutImage', '#aboutPreview'], ['avatar', '#avatarPreview']].forEach(([k, sel]) => {

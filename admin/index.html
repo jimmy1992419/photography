@@ -262,7 +262,13 @@
         <div class="card">
           <h2>網站資訊</h2>
           <label class="f"><span>網站名稱（主標題）</span><input type="text" data-set="title"></label>
-          <label class="f"><span>主標上方小字</span><input type="text" data-set="heroLabel" placeholder="例如：台北・人像／街拍／樂團攝影"></label>
+          <div class="f" style="margin-bottom:14px">
+            <span style="display:block;font-size:.83rem;color:#555;margin-bottom:4px">主標上方小字</span>
+            <label style="display:flex;gap:8px;align-items:center;font-size:.88rem;margin-bottom:8px;cursor:pointer"><input type="checkbox" id="heroAuto"> 自動帶入風格分類（新增、改名、排序都會同步）</label>
+            <div id="heroAutoBox"><input type="text" data-set="heroLocation" placeholder="地區，例如：台北"></div>
+            <div id="heroManualBox"><input type="text" data-set="heroLabel" placeholder="例如：台北・人像／街拍／樂團攝影"></div>
+            <p class="hint">網站上會顯示：<b id="heroPreview" style="font-weight:400;color:#333"></b></p>
+          </div>
           <label class="f"><span>副標語（一句話）</span><input type="text" data-set="subtitle"></label>
           <label class="f"><span>首頁自我介紹（空一行即分段）</span><textarea data-set="heroIntro" style="min-height:120px" placeholder="簡單介紹你是誰、拍什麼、想用照片傳達什麼"></textarea></label>
           <label class="f"><span>大頭照（顯示在主視覺小字旁，選填）</span>
@@ -335,6 +341,6 @@
   <div class="overlay" id="overlay" hidden><div class="box"><div id="overlayText">處理中…</div><div class="bar"><i id="overlayBar"></i></div></div></div>
   <div class="toast" id="toast"></div>
 
-  <script src="admin.js?v=20261211-1610"></script>
+  <script src="admin.js?v=20261211-1615"></script>
 </body>
 </html>
