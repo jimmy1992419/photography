@@ -275,17 +275,6 @@
       "featured": false
     },
     {
-      "id": "mxihjdauos5w",
-      "category": "portrait",
-      "type": "image",
-      "src": "images/portrait/mxihjdau-21vsh.jpg",
-      "w": 1115,
-      "h": 1672,
-      "title": "",
-      "caption": "",
-      "featured": false
-    },
-    {
       "id": "mxihknyzvtrp",
       "category": "street",
       "type": "image",
@@ -314,6 +303,17 @@
       "src": "images/portrait/mxihsigv-ifasv.jpg",
       "w": 1600,
       "h": 2400,
+      "title": "",
+      "caption": "",
+      "featured": false
+    },
+    {
+      "id": "mxihjdauos5w",
+      "category": "event",
+      "type": "image",
+      "src": "images/portrait/mxihjdau-21vsh.jpg",
+      "w": 1115,
+      "h": 1672,
       "title": "",
       "caption": "",
       "featured": false
