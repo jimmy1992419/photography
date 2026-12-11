@@ -123,7 +123,7 @@
     const cats = DATA.categories.filter(c => photosOf(c.id).length);
     // 分類快速跳轉（只是錨點，不會篩選）
     $('#catJump').innerHTML = cats.length > 1
-      ? cats.map(c => `<a href="#cat-${esc(c.id)}" data-cat="${esc(c.id)}">${esc(c.name)}<small>${photosOf(c.id).length}</small></a>`).join('')
+      ? cats.map(c => `<a href="#cat-${esc(c.id)}" data-cat="${esc(c.id)}">${esc(c.name)}</a>`).join('')
       : '';
     const wrap = $('#catSections');
     wrap.innerHTML = '';
