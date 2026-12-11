@@ -27,6 +27,20 @@
     const kind = m[1].toLowerCase() === 'reels' ? 'reel' : m[1].toLowerCase();
     return { kind, code: m[2], url: `https://www.instagram.com/${kind}/${m[2]}/`, embed: `https://www.instagram.com/${kind}/${m[2]}/embed/` };
   }
+  // Threads 貼文連結：threads.com／threads.net 的 /@帳號/post/代碼 或 /t/代碼
+  function threadsInfo(url) {
+    const s = String(url || '');
+    let m = s.match(/threads\.(?:net|com)\/(@[A-Za-z0-9._]+)\/post\/([A-Za-z0-9_-]+)/i);
+    if (m) return { platform: 'threads', url: `https://www.threads.com/${m[1]}/post/${m[2]}` };
+    m = s.match(/threads\.(?:net|com)\/t\/([A-Za-z0-9_-]+)/i);
+    if (m) return { platform: 'threads', url: `https://www.threads.com/t/${m[1]}` };
+    return null;
+  }
+  // 貼文連結（IG 或 Threads）
+  function postInfo(url) {
+    const ig = igInfo(url);
+    return ig ? Object.assign({ platform: 'instagram' }, ig) : threadsInfo(url);
+  }
   const ratioOf = p => {
     if (p.w && p.h) return p.w / p.h;
     return 1;
@@ -315,14 +329,16 @@
   function showLb() {
     const p = lbList[lbIndex];
     const stage = $('#lbStage');
-    const ig = igInfo(p.url);
+    const post = postInfo(p.url);
     stage.innerHTML = `<img src="${esc(imgOf(p))}" alt="${esc(p.title || p.caption || '')}" draggable="false">`;
     resetZoom();
     $('#lbCount').textContent = `${lbLabel || catName(p.category)}　${lbIndex + 1} / ${lbList.length}`;
     const parts = [];
     if (p.title) parts.push(`<strong>${esc(p.title)}</strong>`);
     if (p.caption) parts.push(esc(p.caption));
-    if (ig) parts.push(`<a class="lb__ig" href="${ig.url}" target="_blank" rel="noopener">${ICONS.instagram}在 Instagram 查看</a>`);
+    if (post) parts.push(post.platform === 'threads'
+      ? `<a class="lb__ig" href="${post.url}" target="_blank" rel="noopener">${ICONS.threads}在 Threads 查看</a>`
+      : `<a class="lb__ig" href="${post.url}" target="_blank" rel="noopener">${ICONS.instagram}在 Instagram 查看</a>`);
     $('#lbCaption').innerHTML = parts.join(' ');
     $('#lbPrev').disabled = lbList.length < 2;
     $('#lbNext').disabled = lbList.length < 2;

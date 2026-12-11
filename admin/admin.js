@@ -370,6 +370,21 @@
     const kind = m[1].toLowerCase() === 'reels' ? 'reel' : m[1].toLowerCase();
     return { url: `https://www.instagram.com/${kind}/${m[2]}/`, embed: `https://www.instagram.com/${kind}/${m[2]}/embed/` };
   }
+  // Threads 貼文連結：threads.com／threads.net 的 /@帳號/post/代碼 或 /t/代碼
+  function threadsInfo(url) {
+    const s = String(url || '');
+    let m = s.match(/threads\.(?:net|com)\/(@[A-Za-z0-9._]+)\/post\/([A-Za-z0-9_-]+)/i);
+    if (m) return { platform: 'threads', url: `https://www.threads.com/${m[1]}/post/${m[2]}` };
+    m = s.match(/threads\.(?:net|com)\/t\/([A-Za-z0-9_-]+)/i);
+    if (m) return { platform: 'threads', url: `https://www.threads.com/t/${m[1]}` };
+    return null;
+  }
+  // 貼文連結（IG 或 Threads）
+  function postInfo(url) {
+    const ig = igInfo(url);
+    return ig ? Object.assign({ platform: 'instagram' }, ig) : threadsInfo(url);
+  }
+
 
   function renderPhotos() {
     const list = $('#photoList');
@@ -388,14 +403,14 @@
       <div class="ph" data-id="${esc(p.id)}">
         <div class="thumb">
           ${/^images\/sample\//.test(path || '') ? '<span class="tag sample">範例・僅暫代首頁照片</span>' : (orient ? `<span class="tag">${orient}</span>` : '')}
-          ${p.url ? '<span class="tag ig">IG</span>' : ''}
+          ${p.url ? `<span class="tag ig">${threadsInfo(p.url) ? 'Threads' : 'IG'}</span>` : ''}
           ${isNew ? '<span class="tag new">未發布</span>' : ''}
           ${media}
         </div>
         <div class="body">
           <input type="text" data-k="title" value="${esc(p.title || '')}" placeholder="標題（選填）">
           <textarea data-k="caption" placeholder="照片說明（選填）">${esc(p.caption || '')}</textarea>
-          <input type="url" data-k="url" value="${esc(p.url || '')}" placeholder="IG 貼文連結（選填）">
+          <input type="url" data-k="url" value="${esc(p.url || '')}" placeholder="IG 或 Threads 貼文連結（選填）">
           <div class="meta">
             <label><input type="checkbox" data-k="featured" ${p.featured ? 'checked' : ''}> 首頁精選</label>
             <div class="row-actions">
@@ -436,9 +451,9 @@
     if (k === 'url') {
       const v = e.target.value.trim();
       if (!v) { delete p.url; markDirty(); renderPhotos(); return; }
-      const ig = igInfo(v);
-      if (!ig) return toast('不是有效的 IG 貼文連結', true);
-      p.url = ig.url; markDirty(); renderPhotos();
+      const post = postInfo(v);
+      if (!post) return toast('不是有效的 IG 或 Threads 貼文連結', true);
+      p.url = post.url; markDirty(); renderPhotos();
     }
     if (e.target.matches('[data-fill]')) fillPhoto(p, e.target.files[0]);
   });
@@ -546,13 +561,15 @@
 
   /* ---------- IG 貼文 ---------- */
   $('#btnIgPreview').addEventListener('click', () => {
-    const ig = igInfo($('#igUrl').value);
-    $('#igPreview').innerHTML = ig ? `<iframe src="${ig.embed}"></iframe>` : '<p class="hint">請貼上公開的 IG 貼文連結（/p/ 或 /reel/）</p>';
+    const v = $('#igUrl').value, ig = igInfo(v), th = threadsInfo(v);
+    $('#igPreview').innerHTML = ig ? `<iframe src="${ig.embed}"></iframe>`
+      : th ? `<p class="hint">Threads 貼文無法在後台預覽，可<a href="${th.url}" target="_blank" rel="noopener">開新分頁確認</a>。</p>`
+      : '<p class="hint">請貼上公開的 IG 貼文（/p/、/reel/）或 Threads 貼文連結</p>';
   });
   $('#btnIgAdd').addEventListener('click', async () => {
     if (!S.curCat) return toast('請先新增分類', true);
-    const ig = igInfo($('#igUrl').value);
-    if (!ig) return toast('不是有效的 IG 貼文連結', true);
+    const ig = postInfo($('#igUrl').value);
+    if (!ig) return toast('不是有效的 IG 或 Threads 貼文連結', true);
     const files = [...$('#igCover').files];
     if (!files.length) return toast('請上傳這篇貼文的照片（輪播貼文可一次選多張）', true);
     const title = $('#igTitle').value.trim(), caption = $('#igCaption').value.trim();
@@ -573,7 +590,7 @@
     $('#igCover').value = '';
     $('#igPreview').innerHTML = '';
     markDirty(); renderPhotos(); renderCats();
-    if (added) toast(`已從 IG 貼文加入 ${added} 張照片，記得按「儲存並發布」`);
+    if (added) toast(`已從貼文加入 ${added} 張照片，記得按「儲存並發布」`);
   });
 
   /* =========================================================
