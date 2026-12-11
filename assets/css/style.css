@@ -74,6 +74,7 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
 
 /* ---------- 主視覺：自我介紹＋精選照片 ---------- */
 .hero { padding-top: calc(var(--nav-h) + 64px); padding-bottom: 40px; }
+.hero + #works { padding-top: 40px; } /* 自我介紹與作品之間不要留太大空白 */
 .hero__grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 64px; align-items: center; }
 .hero__who { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
 .avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }
@@ -248,6 +249,7 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
   .nav__links a::after { display: none; }
   .section { padding: 72px 0 60px; }
   .hero { padding-top: calc(var(--nav-h) + 36px); padding-bottom: 20px; }
+  .hero + #works { padding-top: 32px; }
   .hero__facts dt { font-size: 1.4rem; }
   .hero__collage { height: 110vw; max-height: 520px; }
   .hero__actions { margin-bottom: 36px; }
