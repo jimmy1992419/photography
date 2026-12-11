@@ -47,6 +47,11 @@
       "id": "street",
       "name": "街拍",
       "description": "城市裡的偶然與日常"
+    },
+    {
+      "id": "travel",
+      "name": "旅遊",
+      "description": "看見我在旅途中看到的"
     }
   ],
   "photos": [
