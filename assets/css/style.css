@@ -230,6 +230,7 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
 .lb__caption { text-align: center; padding: 14px 24px 22px; font-size: .9rem; color: #444; min-height: 56px; }
 .lb__caption strong { font-weight: 500; color: var(--ink); margin-right: 8px; }
 .lb__caption a { text-decoration: underline; text-underline-offset: 3px; }
+.lb__linkbar { display: none; }
 .lb__ig { display: inline-flex; align-items: center; gap: 5px; margin-left: 10px; color: var(--muted); text-decoration: none !important; font-size: .85rem; border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px 2px 9px; transition: all .2s; }
 .lb__ig:hover { color: var(--ink); border-color: var(--ink); }
 .lb__ig svg { width: 14px; height: 14px; }
@@ -281,7 +282,12 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
   .lightbox { grid-template-rows: auto auto 1fr; }
   .lb__top { order: 0; grid-row: 1; }
   .lb__caption { order: 1; grid-row: 2; padding: 0 20px 10px; min-height: 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 0; }
-  .lb__caption:empty { display: none; }
+  .lb__caption:not(.has-text) { display: none; }
+  .lb__caption .lb__ig--inline { display: none; }
+  /* 貼文連結：底部，左右切換按鈕中間 */
+  .lb__linkbar { display: flex; position: absolute; left: 72px; right: 72px; bottom: calc(16px + env(safe-area-inset-bottom)); height: 46px; align-items: center; justify-content: center; z-index: 4; }
+  .lb__linkbar:empty { display: none; }
+  .lb__linkbar .lb__ig { margin-left: 0; }
   .lb__caption strong { margin-right: 0; flex-basis: 100%; }
   .lb__caption .lb__ig { margin-left: 0; }
   .lb__stage { order: 2; grid-row: 3; padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
@@ -299,5 +305,5 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
 .lightbox button:focus:not(:focus-visible) { outline: none; }
 
 /* 往下滑關閉時，上下工具列淡出 */
-.lightbox.is-dragging .lb__top, .lightbox.is-dragging .lb__caption, .lightbox.is-dragging .lb__nav { opacity: 0; transition: opacity .15s; }
+.lightbox.is-dragging .lb__top, .lightbox.is-dragging .lb__caption, .lightbox.is-dragging .lb__nav, .lightbox.is-dragging .lb__linkbar { opacity: 0; transition: opacity .15s; }
 .lightbox.is-dragging .lb__top, .lightbox.is-dragging .lb__caption { background: transparent; }

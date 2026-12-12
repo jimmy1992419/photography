@@ -345,10 +345,14 @@
     const parts = [];
     if (p.title) parts.push(`<strong>${esc(p.title)}</strong>`);
     if (p.caption) parts.push(esc(p.caption));
-    if (post) parts.push(post.platform === 'threads'
+    const link = !post ? '' : post.platform === 'threads'
       ? `<a class="lb__ig" href="${post.url}" target="_blank" rel="noopener">${ICONS.threads}在 Threads 查看</a>`
-      : `<a class="lb__ig" href="${post.url}" target="_blank" rel="noopener">${ICONS.instagram}在 Instagram 查看</a>`);
-    $('#lbCaption').innerHTML = parts.join(' ');
+      : `<a class="lb__ig" href="${post.url}" target="_blank" rel="noopener">${ICONS.instagram}在 Instagram 查看</a>`;
+    // 電腦版：連結接在標題後面；手機版：標題在上方，連結在底部左右按鈕中間（另一份）
+    const cap = $('#lbCaption');
+    cap.innerHTML = parts.join(' ') + (link ? ' ' + link.replace('class="lb__ig"', 'class="lb__ig lb__ig--inline"') : '');
+    cap.classList.toggle('has-text', parts.length > 0);
+    $('#lbLinkBar').innerHTML = link;
     $('#lbPrev').disabled = lbList.length < 2;
     $('#lbNext').disabled = lbList.length < 2;
     // 預載下一張
