@@ -277,7 +277,15 @@ h2 .en { font-family: var(--serif); font-style: italic; color: var(--muted); fon
   .lb__nav { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); transform: none; width: 46px; height: 46px; background: #f2f2ef; color: var(--ink); }
   .lb__nav svg { width: 24px; height: 24px; }
   .lb__prev { left: 12px; } .lb__next { right: 12px; }
-  .lb__caption { padding: 14px 72px calc(18px + env(safe-area-inset-bottom)); min-height: 76px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 0; }
+  /* 手機：標題與貼文連結放在縮放按鈕下方，照片在中間，底部只留左右切換按鈕 */
+  .lightbox { grid-template-rows: auto auto 1fr; }
+  .lb__top { order: 0; grid-row: 1; }
+  .lb__caption { order: 1; grid-row: 2; padding: 0 20px 10px; min-height: 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 0; }
+  .lb__caption:empty { display: none; }
+  .lb__caption strong { margin-right: 0; flex-basis: 100%; }
+  .lb__caption .lb__ig { margin-left: 0; }
+  .lb__stage { order: 2; grid-row: 3; padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .lb__stage img { max-height: calc(100vh - 230px); max-height: calc(100dvh - 230px); }
   .float-social { right: 14px; bottom: 16px; }
   .fs-btn { width: 42px; height: 42px; }
 }
